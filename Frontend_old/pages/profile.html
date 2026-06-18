@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile - MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    body.messmate-shell-page { font-family: "Inter", system-ui, sans-serif; }
+    .profile-grid {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--dash-surface);
+      border: 1px solid var(--dash-border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .identity { text-align: center; }
+    .identity-badge {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 2px solid var(--dash-cyan);
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      color: var(--dash-cyan);
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: var(--dash-surface-2);
+    }
+    .title { color: var(--dash-cyan); font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
+    .muted { color: var(--dash-muted); font-size: 0.86rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .stat { background: var(--dash-surface-2); border: 1px solid var(--dash-border); border-radius: 10px; padding: 10px 6px; }
+    .stat .val { font-weight: 700; color: var(--dash-text); }
+    .stat .val.balance-negative { color: #f87171; }
+    .stat .val.balance-positive { color: #4ade80; }
+    .stat .lbl { font-size: 0.72rem; color: var(--dash-muted); text-transform: uppercase; }
+    .kv { display: grid; gap: 10px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--dash-border); padding-bottom: 8px; }
+    .row:last-child { border-bottom: none; }
+    .row .k { color: var(--dash-muted); font-size: 0.82rem; }
+    .row .v { color: var(--dash-text); font-weight: 500; text-align: right; }
+    .finance { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fin { border: 1px solid var(--dash-border); border-radius: 12px; padding: 12px; background: rgba(255,255,255,0.02); }
+    .fin h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--dash-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .fin .amt { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+    .fin ul { margin: 0; padding-left: 16px; color: var(--dash-text); font-size: 0.84rem; display: grid; gap: 6px; }
+    .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--dash-border); background: var(--dash-surface-2); color: var(--dash-text); border-radius: 10px; padding: 8px 12px; text-decoration: none; font-size: 0.86rem; cursor: pointer; }
+    .btn:hover { border-color: var(--dash-cyan); color: var(--dash-cyan); }
+    #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); align-items: center; justify-content: center; z-index: 1000; }
+    #overlay.open { display: flex; }
+    .modal { width: min(360px, 94vw); background: var(--dash-surface); border: 1px solid var(--dash-border); border-radius: 16px; padding: 16px; }
+    .modal-head { display: flex; justify-content: flex-end; }
+    .modal-close { border: 1px solid var(--dash-border); background: transparent; color: var(--dash-text); border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
+    .modal-body { text-align: center; }
+    .modal-actions { display: grid; gap: 8px; margin-top: 12px; }
+    @media (max-width: 900px){ .profile-grid{grid-template-columns:1fr;} .finance{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a class="active" href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="headerLogoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Profile</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <div class="profile-grid">
+          <aside class="panel identity">
+            <div id="avatarBtn" style="cursor:pointer;">
+              <div class="identity-badge" aria-hidden="true">👤</div>
+            </div>
+            <div class="title" id="memberName">Loading...</div>
+            <div class="muted" id="modalRole">Member</div>
+            <div class="stats">
+              <div class="stat"><div class="val" id="mealCount">--</div><div class="lbl">Meals (month)</div></div>
+              <div class="stat"><div class="val" id="mealCost">--</div><div class="lbl">Meal cost</div></div>
+              <div class="stat"><div class="val" id="memberBalance">--</div><div class="lbl">Balance</div></div>
+            </div>
+            <div class="actions">
+              <a class="btn" href="manageProfile.html">Manage Profile</a>
+              <a class="btn" href="mymess.html">My Mess</a>
+            </div>
+          </aside>
+          <section style="display:grid;gap:16px;">
+            <div class="panel">
+              <div class="title">Profile Details</div>
+              <div class="kv">
+                <div class="row"><div class="k">Email</div><div class="v" id="memberEmail">Loading...</div></div>
+                <div class="row"><div class="k">Phone</div><div class="v" id="memberPhone">Loading...</div></div>
+                <div class="row"><div class="k">Mess Name</div><div class="v" id="memberMessName">Loading...</div></div>
+                <div class="row"><div class="k">Last Login</div><div class="v" id="lastLoginAt">Loading...</div></div>
+              </div>
+            </div>
+            <div class="panel finance">
+              <div class="fin">
+                <h3>Total Due</h3>
+                <div class="amt" id="dueTotal">Loading...</div>
+                <ul id="dueList"><li>Loading...</li></ul>
+              </div>
+              <div class="fin">
+                <h3>Paid to Date</h3>
+                <div class="amt" id="paidTotal">Loading...</div>
+                <ul id="paidHistoryList"><li>Loading...</li></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <div class="modal">
+      <div class="modal-head"><button class="modal-close" id="modalClose">✕</button></div>
+      <div class="modal-body">
+        <div class="title" id="modalMemberName">Loading...</div>
+        <div class="muted" id="modalEmail">Loading...</div>
+        <div class="modal-actions">
+          <a class="btn" href="manageProfile.html">Manage Profile</a>
+          <button class="btn" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    initMessmateAppShell("messmateSidebarCollapsed");
+
+    const overlay = document.getElementById("overlay");
+    const avatarBtn = document.getElementById("avatarBtn");
+    const modalClose = document.getElementById("modalClose");
+    function openModal() { overlay.classList.add("open"); document.body.style.overflow = "hidden"; }
+    function closeModal() { overlay.classList.remove("open"); document.body.style.overflow = ""; }
+    avatarBtn.addEventListener("click", openModal);
+    modalClose.addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  </script>
+  <script src="../js/profile.js"></script>
+</body>
+</html>

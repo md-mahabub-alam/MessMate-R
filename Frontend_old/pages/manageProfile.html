@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="../js/route-guard.js"></script>
+  <script>
+    requireMessmateSessionRoute();
+  </script>
+  <title>Manage Profile - MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    body.messmate-shell-page {
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    .manage-grid {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .mp-panel {
+      background: var(--dash-surface);
+      border: 1px solid var(--dash-border);
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .mp-aside {
+      text-align: center;
+    }
+
+    .mp-avatar-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2px solid var(--dash-cyan);
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      background: var(--dash-surface-2);
+      color: var(--dash-cyan);
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .mp-side-title {
+      color: var(--dash-cyan);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .mp-muted {
+      color: var(--dash-muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .mp-form-title {
+      margin: 0 0 1rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--dash-text);
+    }
+
+    .mp-field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mp-field label {
+      color: var(--dash-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .mp-field input[type="text"],
+    .mp-field input[type="email"],
+    .mp-field input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 10px;
+      border: 1px solid var(--dash-border);
+      background: var(--dash-surface-2);
+      color: var(--dash-text);
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    .mp-field input:focus {
+      outline: none;
+      border-color: var(--dash-cyan);
+      box-shadow: 0 0 0 2px var(--dash-cyan-dim);
+    }
+
+    .mp-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .mp-btn {
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
+    }
+
+    .mp-btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--dash-cyan), #0891b2);
+      color: #0f172a;
+    }
+
+    .mp-btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .mp-btn-secondary {
+      background: var(--dash-surface-2);
+      color: var(--dash-text);
+      border: 1px solid var(--dash-border);
+    }
+
+    .mp-btn-secondary:hover {
+      border-color: var(--dash-cyan);
+      color: var(--dash-cyan);
+    }
+
+    .mp-error {
+      color: #f87171;
+      font-size: 0.88rem;
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+
+    .mp-error[hidden] {
+      display: none !important;
+    }
+
+    .mp-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 900px) {
+      .manage-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Manage profile</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <div class="manage-grid">
+          <aside class="mp-panel mp-aside">
+            <div class="mp-avatar-badge" aria-hidden="true">👤</div>
+            <h2 class="mp-side-title">Personal workspace</h2>
+            <p class="mp-muted">Update how you appear in Messmate. Changes here sync with your account profile.</p>
+          </aside>
+          <section class="mp-panel">
+            <h1 class="mp-form-title">Edit profile</h1>
+            <p id="formError" class="mp-error" role="alert" hidden></p>
+            <form id="manageProfileForm">
+              <div class="mp-field">
+                <label for="name">Full name</label>
+                <input type="text" id="name" name="name" placeholder="Your name" required autocomplete="name" />
+              </div>
+              <div class="mp-field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+              <div class="mp-field">
+                <label for="password">New password</label>
+                <input type="password" id="password" name="password" placeholder="Leave blank to keep current password" autocomplete="new-password" />
+              </div>
+              <div class="mp-actions">
+                <button type="submit" class="mp-btn mp-btn-primary">Save changes</button>
+                <button type="button" class="mp-btn mp-btn-secondary" id="cancelBtn">Cancel</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+  </script>
+  <script>
+    const API_BASE_URL = "http://localhost:5001";
+
+    const cancelBtn = document.getElementById("cancelBtn");
+    const form = document.getElementById("manageProfileForm");
+    const formError = document.getElementById("formError");
+
+    function getToken() {
+      return localStorage.getItem("token");
+    }
+
+    function showFormError(message) {
+      if (!formError) return;
+      if (message) {
+        formError.textContent = message;
+        formError.hidden = false;
+      } else {
+        formError.textContent = "";
+        formError.hidden = true;
+      }
+    }
+
+    async function loadProfileFromApi() {
+      const token = getToken();
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/user/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401) window.location.href = "login.html";
+          else {
+            showFormError(data.message || "Could not load profile.");
+            fillFormFromLocalStorage();
+          }
+          return;
+        }
+        if (data.user?.name) document.getElementById("name").value = String(data.user.name);
+        if (data.user?.email) document.getElementById("email").value = String(data.user.email);
+        showFormError("");
+      } catch {
+        showFormError("Network error while loading profile.");
+        fillFormFromLocalStorage();
+      }
+    }
+
+    function fillFormFromLocalStorage() {
+      try {
+        const u = JSON.parse(localStorage.getItem("user") || "null");
+        if (!u) return;
+        const nameEl = document.getElementById("name");
+        const emailEl = document.getElementById("email");
+        if (u.name && !nameEl.value) nameEl.value = String(u.name);
+        if (u.email && !emailEl.value) emailEl.value = String(u.email);
+      } catch {
+        /* ignore */
+      }
+    }
+
+    cancelBtn.addEventListener("click", () => {
+      const ref = document.referrer;
+      try {
+        if (ref) {
+          const refUrl = new URL(ref);
+          if (refUrl.origin === window.location.origin) {
+            window.history.back();
+            return;
+          }
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      window.location.href = "profile.html";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showFormError("");
+      const token = getToken();
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const passwordRaw = document.getElementById("password").value;
+      const body = { name, email };
+      if (passwordRaw.trim()) body.password = passwordRaw;
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/user/me`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401) window.location.href = "login.html";
+          else showFormError(data.message || "Could not save profile.");
+          return;
+        }
+
+        try {
+          const prev = JSON.parse(localStorage.getItem("user") || "{}");
+          const u = data.user || {};
+          const merged = {
+            ...prev,
+            name: u.name,
+            email: u.email,
+            phone: u.phone !== undefined ? u.phone : prev.phone,
+            role: u.role !== undefined ? u.role : prev.role,
+            messId: u.messId !== undefined ? u.messId : prev.messId,
+            _id: u._id ?? prev._id,
+            id: u._id ?? prev.id ?? prev._id,
+          };
+          localStorage.setItem("user", JSON.stringify(merged));
+        } catch {
+          /* ignore */
+        }
+
+        window.location.href = "profile.html";
+      } catch {
+        showFormError("Network error. Try again.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadProfileFromApi();
+  </script>
+</body>
+</html>

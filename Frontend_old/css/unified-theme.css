@@ -1,0 +1,111 @@
+:root {
+  --bg-start: #0b1020;
+  --bg-end: #1a2240;
+  --surface: rgba(19, 29, 56, 0.78);
+  --border: rgba(120, 141, 255, 0.42);
+  --text-main: #eef3ff;
+  --text-soft: #c9d4ff;
+  --accent: #8ef8ff;
+  --accent-strong: #7aa6ff;
+  --field-bg: #111d3a;
+  --field-border: rgba(142, 248, 255, 0.55);
+
+  /* Legacy variable aliases (for existing page CSS) */
+  --color-primary: var(--accent);
+  --color-secondary: #ff8ea3;
+  --color-danger: #ff7a7a;
+  --color-bg-dark: var(--bg-start);
+  --color-bg-card: rgba(25, 38, 70, 0.92);
+  --color-background-dark: var(--bg-start);
+  --color-background-light: var(--bg-end);
+  --color-text-main: var(--text-main);
+  --color-text-light: var(--text-main);
+  --color-text-secondary: var(--text-soft);
+  --color-sidebar-bg: rgba(19, 29, 56, 0.8);
+  --color-btn-location: var(--accent-strong);
+  --color-btn-cancel: #ff7a7a;
+  --border-radius: 12px;
+  --spacing-large: 40px;
+  --spacing-medium: 25px;
+  --spacing-small: 15px;
+}
+
+body {
+  background: radial-gradient(circle at top left, #212f63 0%, var(--bg-start) 45%, var(--bg-end) 100%) !important;
+  color: var(--text-main) !important;
+}
+
+header {
+  background: rgba(122, 166, 255, 0.14) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+h1, h2, h3, .logo, .mess-title {
+  color: var(--accent) !important;
+}
+
+.container,
+.card,
+.mess-card,
+.settings-card,
+.dashboard-card,
+.summary-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+input,
+select,
+textarea {
+  background: var(--field-bg) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--field-border) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(142, 248, 255, 0.22) !important;
+}
+
+button,
+.btn,
+.primary-btn,
+header a,
+.top-nav a.active,
+.nav-links .active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong)) !important;
+  color: #081428 !important;
+  border: none !important;
+}
+
+a,
+.nav-links a,
+.links a {
+  color: var(--text-soft) !important;
+}
+
+a:hover,
+.nav-links a:hover,
+.links a:hover {
+  color: var(--accent) !important;
+}
+
+table {
+  background: rgba(8, 17, 38, 0.45) !important;
+  color: var(--text-main) !important;
+}
+
+th,
+td {
+  border-color: var(--border) !important;
+}
+
+th {
+  background: rgba(122, 166, 255, 0.2) !important;
+  color: var(--accent) !important;
+}

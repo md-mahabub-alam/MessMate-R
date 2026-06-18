@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage - MessMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, var(--color-background-dark), var(--color-background-light));
+            color: var(--color-text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px; 
+            background: var(--color-sidebar-bg);
+            backdrop-filter: blur(10px);
+            padding: var(--spacing-large) var(--spacing-medium);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+
+        .logo {
+            font-size: 1.8em;
+            color: var(--color-primary);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: var(--spacing-large);
+            letter-spacing: 1px;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav ul li {
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .sidebar nav ul li a {
+            text-decoration: none;
+            color: var(--color-text-secondary);
+            font-weight: 500;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: var(--border-radius);
+            transition: background 0.3s, color 0.3s;
+            cursor: pointer;
+        }
+        
+        /* Notification Badge */
+        .badge {
+            background: var(--color-secondary);
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+            font-weight: 600;
+        }
+        
+        /* Active Link Styling */
+        .sidebar nav ul li a.active {
+            color: var(--color-background-dark);
+            background-color: var(--color-primary);
+            box-shadow: 0 4px 10px rgba(0, 255, 183, 0.2);
+            font-weight: 600;
+        }
+        
+        .sidebar nav ul li a:not(.active):hover {
+            color: var(--color-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .logout {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .logout button {
+            background: var(--color-secondary);
+            color: var(--color-background-dark);
+            font-weight: 600;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .logout button:hover {
+            background: #ff8c8c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: var(--spacing-large);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-large);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap; 
+            gap: 20px;
+        }
+
+        .header h1 {
+            color: var(--color-primary);
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-bar input {
+            padding: 12px 18px;
+            padding-left: 45px; 
+            border-radius: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-text-main);
+            width: 300px; 
+            transition: all 0.3s;
+        }
+        
+        .search-bar input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .search-bar input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--color-primary);
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            color: var(--color-text-secondary);
+            font-size: 1.1em;
+        }
+
+        /* Cards Grid */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-medium);
+        }
+
+        .card {
+            background: var(--color-sidebar-bg);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-medium);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 255, 183, 0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 255, 183, 0.25);
+        }
+
+        .card h2 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-small);
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            color: var(--color-text-secondary);
+            font-size: 0.9em;
+            margin-bottom: var(--spacing-medium);
+            flex-grow: 1; 
+        }
+
+        .card button {
+            background: var(--color-primary);
+            color: var(--color-background-dark);
+            border: none;
+            padding: 12px 20px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            align-self: flex-start;
+        }
+
+        .card button:hover {
+            background: #25ffd4;
+            transform: scale(1.02);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background: var(--color-background-light);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s;
+            border: 1px solid rgba(0, 255, 183, 0.2);
+        }
+
+        .modal-header {
+            padding: 25px;
+            background: var(--color-sidebar-bg);
+            border-bottom: 1px solid rgba(0, 255, 183, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: var(--color-primary);
+            font-size: 1.5em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--color-secondary);
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar */
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--color-primary);
+            border-radius: 10px;
+        }
+
+        /* Join Request Item */
+        .request-item {
+            background: var(--color-sidebar-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+            animation: slideIn 0.4s;
+        }
+
+        .request-item:hover {
+            border-color: var(--color-primary);
+            transform: translateX(5px);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), #00d4aa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.2em;
+            color: var(--color-background-dark);
+        }
+
+        .user-details h3 {
+            color: var(--color-text-main);
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .timestamp {
+            color: var(--color-text-secondary);
+            font-size: 0.85em;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-accept, .btn-reject {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .btn-accept {
+            background: var(--color-primary);
+            color: var(--color-background-dark);
+        }
+
+        .btn-accept:hover {
+            background: #25ffd4;
+            transform: scale(1.05);
+        }
+
+        .btn-reject {
+            background: var(--color-secondary);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #ff8c8c;
+            transform: scale(1.05);
+        }
+
+        .btn-accept:disabled, .btn-reject:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3em;
+            color: var(--color-primary);
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 250px;
+                padding: 20px 15px;
+            }
+            .main-content {
+                padding: 30px;
+            }
+            .search-bar input {
+                width: 220px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                padding: 20px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .search-bar input {
+                width: 100%;
+            }
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            .modal {
+                width: 95%;
+            }
+            .request-actions {
+                flex-direction: column;
+            }
+            .btn-accept, .btn-reject {
+                width: 100%;
+            }
+        }
+    </style>
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="logo">MessMate</div>
+            <nav>
+                <ul>
+                    <li><a href="mymess.html">
+                        <i class="fas fa-home"></i> My Mess
+                    </a></li>
+                    <li><a href="member.html">
+                        <i class="fas fa-users"></i> Members
+                    </a></li>
+                    <li><a href="#" id="joinRequestsLink">
+                        <i class="fas fa-user-plus"></i> Join Requests
+                        <span class="badge" id="requestBadge" style="display: none;">0</span>
+                    </a></li>
+                    <li><a href="notice-upload.html">
+                        <i class="fas fa-file-upload"></i> Chats
+                    </a></li>
+                    <li><a href="notice.html">
+                        <i class="fas fa-bell"></i> View Notices
+                    </a></li>
+                    <li><a href="settings.html" class="active">
+                        <i class="fas fa-cogs"></i> Settings
+                    </a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="logout">
+            <button>
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <section class="main-content">
+        <div class="header">
+            <h1>Manage Mess</h1>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search member or expense..." />
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h2>
+                    <i class="fas fa-user-friends"></i> Manage Members
+                </h2>
+                <p>Add, update, or remove members, adjust roles, and view individual contributions.</p>
+                <button onclick="window.location.href='manageMember.html'">Open</button>
+            </div>
+
+            <div class="card">
+                <h2>
+                    <i class="fas fa-money-bill-wave"></i> Manage Expenses
+                </h2>
+                <p>Track, modify, and analyze daily or monthly expenses and split the costs.</p>
+                <button onclick="window.location.href='expense.html'">Open</button>
+            </div>
+
+            <div class="card">
+                <h2>
+                    <i class="fas fa-utensils"></i> Manage Meals
+                </h2>
+                <p>Adjust meal rates, update daily consumption records, and compare past data.</p>
+                <button onclick="window.location.href='mealEntry.html'">Open</button>
+            </div>
+            
+            <div class="card">
+                <h2>
+                    <i class="fas fa-bullhorn"></i> Upload Notice
+                </h2>
+                <p>Create and post important announcements, rules, and updates for all mess members.</p>
+                <button onclick="window.location.href='notice-upload.html'">Open</button>
+            </div>
+
+            <div class="card">
+                <h2>
+                    <i class="fas fa-cog"></i> Mess Settings
+                </h2>
+                <p>Update mess information, manage admin roles, and configure system preferences.</p>
+                <button onclick="window.location.href='settings.html'">Open</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Join Requests Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-user-plus"></i>
+                    Join Requests
+                </h2>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Requests will be loaded here -->
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading requests...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalBody = document.getElementById('modalBody');
+        const joinRequestsLink = document.getElementById('joinRequestsLink');
+        const closeModal = document.getElementById('closeModal');
+        const requestBadge = document.getElementById('requestBadge');
+
+        // Open Modal
+        joinRequestsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            modalOverlay.classList.add('active');
+            loadJoinRequests();
+        });
+
+        // Close Modal
+        closeModal.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+            }
+        });
+
+        // Format timestamp
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        // Get initials from username
+        function getInitials(username) {
+            return username.substring(0, 2).toUpperCase();
+        }
+
+        // Load Join Requests
+        async function loadJoinRequests() {
+            try {
+                // Replace with your actual API endpoint
+                const response = await fetch('/api/join-requests');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch join requests');
+                }
+
+                const requests = await response.json();
+
+                if (requests.length === 0) {
+                    modalBody.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <p>No pending join requests</p>
+                        </div>
+                    `;
+                    requestBadge.style.display = 'none';1   
+                    return;
+                }
+
+                // Update badge
+                requestBadge.textContent = requests.length;
+                requestBadge.style.display = 'inline-block';
+
+                // Render requests
+                modalBody.innerHTML = requests.map(request => `
+                    <div class="request-item" id="request-${request.id}">
+                        <div class="request-header">
+                            <div class="user-info">
+                                <div class="user-avatar">${getInitials(request.username)}</div>
+                                <div class="user-details">
+                                    <h3>${request.username}</h3>
+                                    <span class="timestamp">${formatTimestamp(request.timestamp)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="request-actions">
+                            <button class="btn-accept" onclick="handleRequest('${request.id}', 'accept')">
+                                <i class="fas fa-check"></i> Accept
+                            </button>
+                            <button class="btn-reject" onclick="handleRequest('${request.id}', 'reject')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading join requests:', error);
+                modalBody.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Failed to load requests. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Handle Accept/Reject
+        async function handleRequest(requestId, action) {
+            const requestElement = document.getElementById(`request-${requestId}`);
+            const buttons = requestElement.querySelectorAll('button');
+            
+            // Disable buttons
+            buttons.forEach(btn => btn.disabled = true);
+
+            try {
+                const endpoint = `/api/join-requests/${requestId}/${action}`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed to ${action} request`);
+                }
+
+                // Remove the request from UI with animation
+                requestElement.style.opacity = '0';
+                requestElement.style.transform = 'translateX(-20px)';
+                
+                setTimeout(() => {
+                    requestElement.remove();
+                    
+                    // Check if no more requests
+                    const remainingRequests = document.querySelectorAll('.request-item');
+                    if (remainingRequests.length === 0) {
+                        modalBody.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-check-circle"></i>
+                                <p>No pending join requests</p>
+                            </div>
+                        `;
+                        requestBadge.style.display = 'none';
+                    } else {
+                        requestBadge.textContent = remainingRequests.length;
+                    }
+                }, 300);
+
+            } catch (error) {
+                console.error(`Error ${action}ing request:`, error);
+                alert(`Failed to ${action} request. Please try again.`);
+                buttons.forEach(btn => btn.disabled = false);
+            }
+        }
+
+        // Auto-refresh requests every 30 seconds if modal is open
+        setInterval(() => {
+            if (modalOverlay.classList.contains('active')) {
+                loadJoinRequests();
+            }
+        }, 30000);
+
+        // Initial badge check (optional - load count on page load)
+        async function checkPendingRequests() {
+            try {
+                const response = await fetch('/api/join-requests');
+                const requests = await response.json();
+                
+                if (requests.length > 0) {
+                    requestBadge.textContent = requests.length;
+                    requestBadge.style.display = 'inline-block';
+                }
+            } catch (error) {
+                console.error('Error checking pending requests:', error);
+            }
+        }
+
+        // Check on page load
+        checkPendingRequests();
+    </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Dues - MessMate</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="../css/unified-theme.css" />
+    <link rel="stylesheet" href="../css/common-ui.css" />
+    <link rel="stylesheet" href="../css/app-shell.css" />
+    <style>
+        body.messmate-shell-page { font-family: "Poppins", sans-serif; }
+
+        /* ===== Container & Table ===== */
+        .container {
+            width: 95%;
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 0 20px rgba(0, 255, 183, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--color-primary);
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+        
+        .due-summary {
+            background: rgba(255, 87, 87, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid var(--color-danger);
+        }
+        
+        .due-summary p {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0;
+            color: var(--color-danger);
+        }
+        
+        .due-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .due-table th, .due-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .due-table th {
+            color: var(--color-primary);
+            font-weight: 600;
+            background: rgba(0, 255, 183, 0.1);
+        }
+
+        .due-table tr:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+        
+        .amount-due {
+            color: var(--color-danger);
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .payment-btn {
+            background-color: var(--color-primary);
+            color: var(--color-background-dark);
+            font-weight: 600;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .payment-btn:hover {
+            background-color: #25ffd4;
+        }
+    </style>
+</head>
+<body class="messmate-shell-page">
+    <div id="appShell" class="app-shell">
+      <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <div>
+          <div class="sidebar-brand">
+            <span class="sidebar-brand-text">Messmate</span>
+            <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+          </div>
+          <ul class="sidebar-nav">
+            <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+            <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+            <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+            <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+            <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+            <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+            <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+            <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+          </ul>
+        </div>
+        <ul class="sidebar-footer">
+          <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+          <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+        </ul>
+      </aside>
+      <div class="main-area">
+        <header class="top-bar">
+          <div class="top-bar-left">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+              <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <h1 class="page-heading">All Dues</h1>
+          </div>
+          <div class="user-chip">
+            <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+              <span class="avatar" id="headerAvatar">?</span>
+              <span id="headerUserName">User</span>
+            </a>
+          </div>
+        </header>
+        <main class="dashboard-main">
+          <div class="container glass-card">
+        <h1>📅 Outstanding Dues for Alimuzzaman Adil</h1>
+        
+        <div class="due-summary">
+            <p>TOTAL BALANCE DUE: <strong class="amount-due">৳ 500</strong></p>
+        </div>
+
+        <div class="table-container">
+            <table class="due-table glass-table">
+                <thead>
+                    <tr>
+                        <th>Month/Description</th>
+                        <th>Type</th>
+                        <th>Amount Due (৳)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Current Month's Meal Cost (Nov)</td>
+                        <td>Meal</td>
+                        <td class="amount-due">৳ 350</td>
+                        <td><button class="payment-btn">Pay Now</button></td>
+                    </tr>
+                    <tr>
+                        <td>October Final Calculation Adjustment</td>
+                        <td>Adjustment</td>
+                        <td class="amount-due">৳ 150</td>
+                        <td><button class="payment-btn">Pay Now</button></td>
+                    </tr>
+                    <tr style="border-top: 2px solid var(--color-primary);">
+                        <td>**TOTAL DUE**</td>
+                        <td></td>
+                        <td class="amount-due">৳ 500</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script>
+      initMessmateShellRoleNav();
+      initMessmateShellUserChip();
+      wireMessmateShellLogout();
+      initMessmateAppShell("messmateSidebarCollapsed");
+    </script>
+
+</body>
+</html>

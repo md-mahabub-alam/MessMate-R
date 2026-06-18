@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+</head>
+<body>
+  <div class="auth-card fade-in" role="region" aria-labelledby="login-title">
+    <h2 id="login-title">Welcome Back</h2>
+    <p class="lead muted">Login to continue</p>
+
+    <form class="auth-form" id="loginForm" novalidate>
+      <!-- Email -->
+      <label for="email" class="form-note">Email</label>
+      <input id="email" class="input" name="email" type="email" placeholder="you@example.com" required aria-required="true">
+
+      <!-- Password -->
+      <label for="password" class="form-note">Password</label>
+      <input id="password" class="input" name="password" type="password" placeholder="Enter your password" required aria-required="true">
+
+      <!-- Submit -->
+      <button class="btn" type="submit">Login</button>
+
+      <!-- Extra links -->
+      <p class="link-row text-center muted">
+        Don’t have an account? <a href="signup.html">Sign Up</a>
+      </p>
+      <p class="link-row text-center muted">
+        <a href="forgot-password.html">Forgot Password?</a>
+      </p>
+    </form>
+  </div>
+  <script src="../js/login.js"></script>
+  
+</body>
+</html>

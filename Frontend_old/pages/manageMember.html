@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Members - MessMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, var(--color-background-dark), var(--color-background-light));
+            color: var(--color-text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--color-sidebar-bg);
+            backdrop-filter: blur(10px);
+            padding: var(--spacing-large) var(--spacing-medium);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            color: var(--color-primary);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: var(--spacing-large);
+            letter-spacing: 1px;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav ul li {
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .sidebar nav ul li a {
+            text-decoration: none;
+            color: var(--color-text-secondary);
+            font-weight: 500;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: var(--border-radius);
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        .sidebar nav ul li a.active {
+            color: var(--color-background-dark);
+            background-color: var(--color-primary);
+            box-shadow: 0 4px 10px rgba(0, 255, 183, 0.2);
+            font-weight: 600;
+        }
+        
+        .sidebar nav ul li a:not(.active):hover {
+            color: var(--color-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .logout button {
+            background: var(--color-secondary);
+            color: var(--color-background-dark);
+            font-weight: 600;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: var(--spacing-large);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-large);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            color: var(--color-primary);
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: var(--spacing-small);
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .summary-label {
+            font-size: 0.78rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* Grid Layout for Forms and Table */
+        .member-management-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr; /* Form takes 1/3, Table takes 2/3 */
+            gap: var(--spacing-medium);
+            align-items: flex-start;
+        }
+
+        /* Form Styling (Add Member & Expense Entry) */
+        .card {
+            background: var(--color-sidebar-bg);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-medium);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 255, 183, 0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card h2 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-medium);
+            font-size: 1.4em;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-small);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: var(--color-text-secondary);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--color-text-main);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--color-primary);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: var(--color-primary);
+            color: var(--color-background-dark);
+            border: none;
+            padding: 12px 20px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            width: 100%;
+            margin-top: var(--spacing-small);
+        }
+
+        .submit-btn:hover {
+            background: #25ffd4;
+            transform: translateY(-2px);
+        }
+
+        .search-meta {
+            font-size: 0.82rem;
+            color: var(--color-text-secondary);
+            min-height: 18px;
+            margin-top: 6px;
+        }
+
+        .search-loading {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        /* Table Styling (Current Members) */
+        .member-table-container {
+            overflow-x: auto;
+            max-height: 70vh;
+        }
+        
+        .member-table-container h2 {
+            margin-bottom: var(--spacing-small);
+        }
+
+        .member-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .member-table th,
+        .member-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .member-table thead th {
+            color: var(--color-primary);
+            font-weight: 600;
+            background: rgba(0, 255, 183, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            /* Sticky header sits above scrolling rows; without this, it steals clicks on cells underneath */
+            pointer-events: none;
+        }
+
+        .member-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .member-table tbody tr.clickable-row {
+            cursor: pointer;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            border: 1px solid transparent;
+        }
+
+        .status-active {
+            color: #26d89f;
+            background: rgba(38, 216, 159, 0.16);
+            border-color: rgba(38, 216, 159, 0.25);
+        }
+
+        .status-pending {
+            color: #ffb340;
+            background: rgba(255, 179, 64, 0.16);
+            border-color: rgba(255, 179, 64, 0.28);
+        }
+
+        .status-critical {
+            color: #ff8c8c;
+            background: rgba(255, 140, 140, 0.16);
+            border-color: rgba(255, 140, 140, 0.28);
+        }
+
+        .status-inactive {
+            color: #aab3c3;
+            background: rgba(170, 179, 195, 0.14);
+            border-color: rgba(170, 179, 195, 0.26);
+        }
+
+        .action-cell-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            position: relative;
+            z-index: 2;
+            pointer-events: auto;
+        }
+
+        .action-cell-stack .delete-member-btn {
+            width: 100%;
+            min-width: 72px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .action-cell-stack .delete-member-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .action-menu-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .action-toggle {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--color-text-main);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .action-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 150px;
+            background: #13223a;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            display: none;
+            z-index: 50;
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.25);
+        }
+
+        .action-dropdown.open {
+            display: block;
+        }
+
+        .action-dropdown button {
+            width: 100%;
+            text-align: left;
+            padding: 9px 10px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-main);
+            cursor: pointer;
+            font-size: 0.82rem;
+        }
+
+        .action-dropdown button:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .action-dropdown button.remove-action {
+            color: #ff9b9b;
+        }
+
+        .note-timeline-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 220px;
+        }
+
+        .note-item-mini {
+            padding-left: 10px;
+            border-left: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.76rem;
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .delete-btn {
+            background: var(--color-secondary);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff8c8c;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #0a192f;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: all 0.2s ease;
+        }
+
+        .toast.success { background: var(--color-primary); }
+        .toast.error { background: #ff8c8c; }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            z-index: 3100;
+        }
+
+        .drawer-overlay.open {
+            display: block;
+        }
+
+        .confirm-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.62);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            padding: 16px;
+        }
+
+        .confirm-modal-overlay.open {
+            display: flex;
+        }
+
+        .confirm-modal {
+            background: #121d31;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 22px 22px 18px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+        }
+
+        .confirm-modal h3 {
+            color: var(--color-primary);
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .confirm-modal-text {
+            color: var(--color-text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+
+        .confirm-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .confirm-modal-actions button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .confirm-modal-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-text-main);
+        }
+
+        .confirm-modal-cancel:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .confirm-modal-danger {
+            background: #c94a4a;
+            color: #fff;
+        }
+
+        .confirm-modal-danger:hover {
+            background: #e05555;
+        }
+
+        .member-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(460px, 100%);
+            height: 100vh;
+            background: #121d31;
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            z-index: 3200;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .member-drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            padding: 18px 18px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-close-btn {
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--color-text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .drawer-content {
+            padding: 16px 18px 28px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .drawer-section {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .drawer-section h3 {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: var(--color-primary);
+        }
+
+        .drawer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .drawer-key {
+            font-size: 0.73rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .drawer-value {
+            font-size: 0.88rem;
+            color: #fff;
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .timeline-item {
+            padding-left: 10px;
+            border-left: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .timeline-meta {
+            font-size: 0.74rem;
+            color: var(--color-text-secondary);
+        }
+
+        .timeline-note {
+            font-size: 0.84rem;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .transaction-table th,
+        .transaction-table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 6px;
+            text-align: left;
+        }
+        
+        /* Utility Classes */
+        .color-green {
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+        .color-red {
+            color: var(--color-secondary);
+            font-weight: 500;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1024px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .member-management-grid {
+                grid-template-columns: 1fr;
+            }
+            .member-table-container {
+                max-height: 50vh;
+            }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            .drawer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="logo">MessMate</div>
+            <nav>
+                <ul>
+                    <li><a href="mymess.html">🏠 My Mess</a></li>
+                    <li><a href="member.html" class="active">👥 Members</a></li>
+                    <li><a href="notice.html">🔔 Notifications</a></li>
+                    <li><a href="settings.html">⚙️ Settings</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="logout">
+            <button>Logout</button>
+        </div>
+    </aside>
+
+    <section class="main-content">
+        <div class="header">
+            <h1>👥 Manage Members & Expenses</h1>
+<button class="submit-btn" 
+        style="width: auto; margin-top: 0;" 
+        onclick="window.location.href= 'expense.html' ">
+  ➕ Add New Expense
+</button>
+        </div>
+
+        <!-- Dashboard summary: keeps manager updated at a glance. -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-label">Total Members</div>
+                <div class="summary-value" id="summaryTotalMembers">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Pending Due</div>
+                <div class="summary-value" id="summaryTotalDue">৳ 0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Paid This Month</div>
+                <div class="summary-value" id="summaryPaidMonth">৳ 0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Critical Due Members</div>
+                <div class="summary-value" id="summaryCriticalMembers">0</div>
+            </div>
+        </div>
+
+        <div class="member-management-grid">
+            <div class="card add-member-form glass-card">
+                <h2>Search Members</h2>
+                <form id="memberSearchForm">
+                    <div class="form-group">
+                        <label for="memberSearchInput">Search by name, email, phone</label>
+                        <input type="text" id="memberSearchInput" placeholder="Type to filter members..." />
+                    </div>
+                    <button type="submit" class="submit-btn">Search</button>
+                    <div class="search-meta" id="searchMetaText">Type to search members instantly.</div>
+                </form>
+
+                <hr style="margin: 25px 0; border-color: rgba(255, 255, 255, 0.1);" />
+
+                <h2>Add Balance & Note</h2>
+                <form id="balanceNoteForm">
+                    <div class="form-group">
+                        <label for="selectedMember">Member</label>
+                        <select id="selectedMember" required>
+                            <option value="">Select Member...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberDueAmount">Due Amount (৳)</label>
+                        <input type="number" id="memberDueAmount" placeholder="e.g., 500" min="0" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="memberNote">Note</label>
+                        <textarea id="memberNote" placeholder="Add note about this member (optional)"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn" style="background: #20b2aa;">Save Balance & Note</button>
+                </form>
+
+                <hr style="margin: 25px 0; border-color: rgba(255, 255, 255, 0.1);" />
+
+                <h2>Add Payment</h2>
+                <form id="paymentForm">
+                    <div class="form-group">
+                        <label for="paymentMember">Member</label>
+                        <select id="paymentMember" required>
+                            <option value="">Select Member...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentAmount">Amount (৳)</label>
+                        <input type="number" id="paymentAmount" min="1" placeholder="e.g., 1000" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method</label>
+                        <select id="paymentMethod">
+                            <option value="cash">Cash</option>
+                            <option value="bkash">bKash</option>
+                            <option value="nagad">Nagad</option>
+                            <option value="bank">Bank</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentNote">Note</label>
+                        <textarea id="paymentNote" placeholder="Optional payment note"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Record Payment</button>
+                </form>
+            </div>
+
+            <div class="member-table-container card glass-card">
+                <h2 id="membersHeading">Current Members List (0)</h2>
+                <table class="member-table glass-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Balance</th>
+                            <th>Note</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody">
+                        <tr>
+                            <td colspan="7">Loading members...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <div class="drawer-overlay" id="memberDrawerOverlay"></div>
+    <aside class="member-drawer" id="memberDrawer">
+        <div class="drawer-header">
+            <h2 id="drawerMemberName">Member Details</h2>
+            <button class="drawer-close-btn" id="drawerCloseBtn" type="button">✕</button>
+        </div>
+        <div class="drawer-content">
+            <section class="drawer-section">
+                <h3>Profile</h3>
+                <div class="drawer-grid">
+                    <div><div class="drawer-key">Email</div><div class="drawer-value" id="drawerEmail">-</div></div>
+                    <div><div class="drawer-key">Phone</div><div class="drawer-value" id="drawerPhone">-</div></div>
+                    <div><div class="drawer-key">Role</div><div class="drawer-value" id="drawerRole">-</div></div>
+                    <div><div class="drawer-key">Join Date</div><div class="drawer-value" id="drawerJoinDate">-</div></div>
+                    <div><div class="drawer-key">Current Balance</div><div class="drawer-value" id="drawerBalance">-</div></div>
+                    <div><div class="drawer-key">Meal Stats</div><div class="drawer-value">Placeholder UI</div></div>
+                </div>
+            </section>
+            <section class="drawer-section">
+                <h3>Notes Timeline</h3>
+                <div class="timeline" id="drawerNotesTimeline"></div>
+            </section>
+            <section class="drawer-section">
+                <h3>Transaction History</h3>
+                <table class="transaction-table glass-table">
+                    <thead>
+                        <tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr>
+                    </thead>
+                    <tbody id="drawerTransactionTableBody"></tbody>
+                </table>
+            </section>
+        </div>
+    </aside>
+    <div class="confirm-modal-overlay" id="removeMemberConfirmOverlay" aria-hidden="true">
+        <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="removeMemberConfirmTitle">
+            <h3 id="removeMemberConfirmTitle">Remove member from mess?</h3>
+            <p id="removeMemberConfirmText" class="confirm-modal-text"></p>
+            <div class="confirm-modal-actions">
+                <button type="button" class="confirm-modal-cancel" id="removeMemberConfirmCancel">Cancel</button>
+                <button type="button" class="confirm-modal-danger" id="removeMemberConfirmOk">Yes, remove</button>
+            </div>
+        </div>
+    </div>
+    <script>
+      const API_BASE_URL = "http://localhost:5001";
+      let currentUser = null;
+      let currentMessId = null;
+      let allMembers = [];
+      let searchTimeoutId = null;
+      let filteredMemberIds = null;
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function resolveUserId(userLike) {
+        return String(userLike?._id ?? userLike?.id ?? "").trim();
+      }
+
+      function memberRecordId(memberLike) {
+        return String(memberLike?._id ?? memberLike?.id ?? "").trim();
+      }
+
+      /** Always use for click delegated `closest()` — text nodes have no `.closest` and will throw. */
+      function clickEventElement(ev) {
+        const t = ev.target;
+        if (t && typeof t.closest === "function") return t;
+        return t && t.parentElement;
+      }
+
+      function confirmRemoveMemberFromMess(displayName) {
+        return new Promise((resolve) => {
+          const overlay = document.getElementById("removeMemberConfirmOverlay");
+          const textEl = document.getElementById("removeMemberConfirmText");
+          const cancelBtn = document.getElementById("removeMemberConfirmCancel");
+          const okBtn = document.getElementById("removeMemberConfirmOk");
+          const safeName = String(displayName || "this member").trim() || "this member";
+
+          if (!overlay || !textEl || !cancelBtn || !okBtn) {
+            resolve(window.confirm(`Remove "${safeName}" from this mess? This cannot be undone.`));
+            return;
+          }
+
+          textEl.textContent = `Remove "${safeName}" from this mess? They will lose access to this mess. This cannot be undone.`;
+
+          const finish = (result) => {
+            overlay.classList.remove("open");
+            overlay.setAttribute("aria-hidden", "true");
+            cancelBtn.removeEventListener("click", onCancel);
+            okBtn.removeEventListener("click", onOk);
+            overlay.removeEventListener("click", onOverlayClick);
+            document.removeEventListener("keydown", onKey);
+            resolve(result);
+          };
+
+          function onCancel() {
+            finish(false);
+          }
+          function onOk() {
+            finish(true);
+          }
+          function onOverlayClick(e) {
+            if (e.target === overlay) finish(false);
+          }
+          function onKey(e) {
+            if (e.key === "Escape") finish(false);
+          }
+
+          overlay.classList.add("open");
+          overlay.setAttribute("aria-hidden", "false");
+          cancelBtn.addEventListener("click", onCancel);
+          okBtn.addEventListener("click", onOk);
+          overlay.addEventListener("click", onOverlayClick);
+          document.addEventListener("keydown", onKey);
+        });
+      }
+
+      function setTableMessage(message) {
+        const tbody = document.getElementById("membersTableBody");
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="7">${escapeHtml(message)}</td></tr>`;
+      }
+
+      function updateSearchMeta(message, isLoading = false) {
+        const el = document.getElementById("searchMetaText");
+        if (!el) return;
+        el.textContent = message;
+        el.className = isLoading ? "search-meta search-loading" : "search-meta";
+      }
+
+      function showToast(message, type = "success") {
+        let container = document.getElementById("toastContainer");
+        if (!container) {
+          container = document.createElement("div");
+          container.id = "toastContainer";
+          container.className = "toast-container";
+          document.body.appendChild(container);
+        }
+
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.style.opacity = "1";
+          toast.style.transform = "translateY(0)";
+        });
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-6px)";
+          setTimeout(() => toast.remove(), 220);
+        }, 2200);
+      }
+
+      async function getCurrentUser() {
+        const token = localStorage.getItem("token");
+        if (!token) return null;
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/user/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!response.ok) return null;
+          const payload = await response.json();
+          if (payload?.user) {
+            localStorage.setItem("user", JSON.stringify(payload.user));
+          }
+          return payload?.user || null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      async function apiRequest(url, options = {}) {
+        const token = localStorage.getItem("token");
+        const response = await fetch(url, {
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(options.headers || {}),
+          },
+          ...options,
+        });
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch (error) {
+          payload = {};
+        }
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "login.html";
+          throw new Error("Session expired");
+        }
+        if (!response.ok) {
+          throw new Error(payload?.message || "Request failed");
+        }
+        return payload;
+      }
+
+      function formatMoney(amount) {
+        const numeric = Number(amount) || 0;
+        return `৳ ${numeric.toLocaleString()}`;
+      }
+
+      function getStatusInfo(member) {
+        const dueAmount = Number(member?.dueAmount) || 0;
+        const role = member?.role || "member";
+        if (role === "none") {
+          return { text: "Inactive", className: "status-inactive", dueAmount };
+        }
+        if (dueAmount >= 1000) {
+          return { text: "Critical Due", className: "status-critical", dueAmount };
+        }
+        if (dueAmount > 0) {
+          return { text: "Pending Due", className: "status-pending", dueAmount };
+        }
+        return { text: "Active", className: "status-active", dueAmount };
+      }
+
+      // Notes remain stored as a single string; this parser formats timeline entries.
+      function parseNotes(noteText) {
+        const clean = String(noteText || "").trim();
+        if (!clean) return [];
+        return clean
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((entry, idx) => ({ id: `${idx}-${entry}`, text: entry }));
+      }
+
+      function buildTransactions(member) {
+        // Fallback data when API returns empty (keeps UI non-empty).
+        return [{
+          date: new Date().toLocaleDateString(),
+          type: "note",
+          amount: 0,
+          note: "No transactions yet.",
+        }];
+      }
+
+      function updateSummaryCards(members) {
+        const list = Array.isArray(members) ? members : [];
+        const totalMembers = list.length;
+        const totalDue = list.reduce((sum, m) => sum + (Number(m.dueAmount) || 0), 0);
+        const criticalMembers = list.filter((m) => (Number(m.dueAmount) || 0) >= 1000).length;
+        const paidThisMonth = list.reduce((sum, m) => {
+          const notes = parseNotes(m.memberNote);
+          const paymentCount = notes.filter((n) => n.text.toLowerCase().includes("payment")).length;
+          return sum + paymentCount * 0;
+        }, 0);
+
+        const set = (id, value) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = value;
+        };
+
+        set("summaryTotalMembers", String(totalMembers));
+        set("summaryTotalDue", formatMoney(totalDue));
+        set("summaryPaidMonth", formatMoney(paidThisMonth));
+        set("summaryCriticalMembers", String(criticalMembers));
+      }
+
+      function populateMemberSelect(members) {
+        const selectEl = document.getElementById("selectedMember");
+        if (!selectEl) return;
+        selectEl.innerHTML = `<option value="">Select Member...</option>`;
+        members.forEach((member) => {
+          if (member.role === "manager") return;
+          const option = document.createElement("option");
+          option.value = memberRecordId(member);
+          option.textContent = `${member.name || "Unknown"} (${member.phone || member.email || "N/A"})`;
+          selectEl.appendChild(option);
+        });
+      }
+
+      function populatePaymentMemberSelect(members) {
+        const selectEl = document.getElementById("paymentMember");
+        if (!selectEl) return;
+        selectEl.innerHTML = `<option value="">Select Member...</option>`;
+        members.forEach((member) => {
+          if (member.role === "manager") return;
+          const option = document.createElement("option");
+          option.value = memberRecordId(member);
+          option.textContent = `${member.name || "Unknown"} (${member.phone || member.email || "N/A"})`;
+          selectEl.appendChild(option);
+        });
+      }
+
+      function renderMembers(members) {
+        const heading = document.getElementById("membersHeading");
+        const tbody = document.getElementById("membersTableBody");
+        if (!tbody) return;
+
+        const validMembers = Array.isArray(members) ? members : [];
+        updateSummaryCards(validMembers);
+        if (heading) {
+          heading.textContent = `Current Members List (${validMembers.length})`;
+        }
+        populateMemberSelect(validMembers);
+        populatePaymentMemberSelect(validMembers);
+
+        if (!validMembers.length) {
+          setTableMessage("No members found for this mess.");
+          return;
+        }
+
+        tbody.innerHTML = validMembers
+          .map((member, index) => {
+            const mid = memberRecordId(member);
+            const role = member.role === "manager" ? "Manager" : member.role === "none" ? "Inactive" : "Member";
+            const isManager = member.role === "manager";
+            const status = getStatusInfo(member);
+            const notes = parseNotes(member.memberNote).slice(-2);
+            const noteHtml = notes.length
+              ? `<div class="note-timeline-mini">${notes.map((n) => `<div class="note-item-mini">${escapeHtml(n.text)}</div>`).join("")}</div>`
+              : `<div class="note-item-mini">No notes</div>`;
+            return `
+              <tr class="clickable-row" data-row-member-id="${escapeHtml(mid)}">
+                <td>${index + 1}</td>
+                <td>${escapeHtml(member.name || "Unknown")}</td>
+                <td>
+                  <select class="role-select" data-member-id="${escapeHtml(mid)}" ${isManager ? "disabled" : ""} onclick="event.stopPropagation()">
+                    <option value="member" ${member.role === "member" ? "selected" : ""}>Member</option>
+                    <option value="none" ${member.role === "none" ? "selected" : ""}>None</option>
+                  </select>
+                </td>
+                <td><span class="status-badge ${status.className}">${status.text}</span></td>
+                <td class="${status.dueAmount > 0 ? "color-red" : "color-green"}">${formatMoney(status.dueAmount)}</td>
+                <td>${noteHtml}</td>
+                <td>
+                  <div class="action-cell-stack">
+                    <div class="action-menu-wrap">
+                      <button class="action-toggle" type="button">⋮</button>
+                      <div class="action-dropdown">
+                        <button type="button" class="view-profile-action" data-member-id="${escapeHtml(mid)}">View Profile</button>
+                        <button type="button" class="add-due-action" data-member-id="${escapeHtml(mid)}" ${isManager ? "disabled" : ""}>Add Due</button>
+                        <button type="button" class="add-payment-action" data-member-id="${escapeHtml(mid)}" ${isManager ? "disabled" : ""}>Add Payment</button>
+                        <button type="button" class="remove-action" data-member-id="${escapeHtml(mid)}" ${isManager ? "disabled" : ""}>Remove Member</button>
+                      </div>
+                    </div>
+                    <button type="button" class="delete-btn delete-member-btn" data-member-id="${escapeHtml(mid)}" ${isManager ? "disabled" : ""} title="${isManager ? "Cannot remove mess manager" : "Remove member from mess"}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      async function openMemberDrawer(member) {
+        if (!member) return;
+        const overlay = document.getElementById("memberDrawerOverlay");
+        const drawer = document.getElementById("memberDrawer");
+        if (!overlay || !drawer) return;
+
+        document.getElementById("drawerMemberName").textContent = member.name || "Unknown";
+        document.getElementById("drawerEmail").textContent = member.email || "N/A";
+        document.getElementById("drawerPhone").textContent = member.phone || "N/A";
+        document.getElementById("drawerRole").textContent = member.role || "member";
+        document.getElementById("drawerJoinDate").textContent = member.createdAt ? new Date(member.createdAt).toLocaleDateString() : "N/A";
+        document.getElementById("drawerBalance").textContent = formatMoney(member.dueAmount);
+
+        const noteTimeline = document.getElementById("drawerNotesTimeline");
+        const notes = parseNotes(member.memberNote);
+        noteTimeline.innerHTML = notes.length
+          ? notes.map((n) => `<div class="timeline-item"><div class="timeline-meta">Note</div><div class="timeline-note">${escapeHtml(n.text)}</div></div>`).join("")
+          : `<div class="timeline-item"><div class="timeline-note">No notes available.</div></div>`;
+
+        const txBody = document.getElementById("drawerTransactionTableBody");
+        txBody.innerHTML = `<tr><td colspan="4">Loading transactions...</td></tr>`;
+
+        let txList = [];
+        try {
+          const payload = await apiRequest(
+            `${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members/${encodeURIComponent(memberRecordId(member))}/transactions?requesterId=${encodeURIComponent(resolveUserId(currentUser))}`
+          );
+          txList = Array.isArray(payload?.transactions) ? payload.transactions.map((tx) => ({
+            date: tx?.createdAt ? new Date(tx.createdAt).toLocaleDateString() : new Date().toLocaleDateString(),
+            type: tx?.type || "adjustment",
+            amount: Number(tx?.amount) || 0,
+            note: [tx?.note || "", tx?.paymentMethod ? `(${tx.paymentMethod})` : ""].join(" ").trim(),
+          })) : [];
+        } catch (error) {
+          txList = [];
+        }
+
+        if (!txList.length) {
+          txList = buildTransactions(member);
+        }
+        txBody.innerHTML = txList.map((tx) => `
+          <tr>
+            <td>${escapeHtml(tx.date)}</td>
+            <td>${escapeHtml(tx.type)}</td>
+            <td>${formatMoney(tx.amount)}</td>
+            <td>${escapeHtml(tx.note)}</td>
+          </tr>
+        `).join("");
+
+        overlay.classList.add("open");
+        drawer.classList.add("open");
+      }
+
+      function closeMemberDrawer() {
+        const overlay = document.getElementById("memberDrawerOverlay");
+        const drawer = document.getElementById("memberDrawer");
+        if (overlay) overlay.classList.remove("open");
+        if (drawer) drawer.classList.remove("open");
+      }
+
+      async function loadManageMembers() {
+        currentUser = (await getCurrentUser()) || JSON.parse(localStorage.getItem("user") || "null");
+        if (!currentUser || !currentUser.messId) {
+          setTableMessage("Manager mess not found.");
+          return;
+        }
+        currentMessId = currentUser.messId;
+
+        try {
+          const payload = await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members`);
+          allMembers = Array.isArray(payload?.members) ? payload.members : [];
+          renderMembers(allMembers);
+          updateSearchMeta("Type to search members instantly.");
+        } catch (error) {
+          console.error("Load members failed:", error);
+          setTableMessage("Unable to load members right now.");
+          updateSearchMeta("Search unavailable right now.");
+        }
+      }
+
+      // Filter table by search text for quick manager lookup.
+      function applySearchFilter(query) {
+        const searchText = String(query || "").trim().toLowerCase();
+        if (!searchText) {
+          filteredMemberIds = null;
+          renderMembers(allMembers);
+          updateSearchMeta("Showing all members.");
+          return;
+        }
+
+        const filtered = allMembers.filter((member) => {
+          const name = String(member.name || "").toLowerCase();
+          const email = String(member.email || "").toLowerCase();
+          const phone = String(member.phone || "").toLowerCase();
+          return name.includes(searchText) || email.includes(searchText) || phone.includes(searchText);
+        });
+        filteredMemberIds = new Set(filtered.map((m) => memberRecordId(m)));
+        renderMembers(filtered);
+        updateSearchMeta(filtered.length ? `${filtered.length} member(s) found.` : "No member found.");
+      }
+
+      async function handleSaveBalanceNote(event) {
+        event.preventDefault();
+        const uid = resolveUserId(currentUser);
+        if (!uid || !currentMessId) return;
+
+        const memberId = document.getElementById("selectedMember")?.value || "";
+        const dueAmount = Number(document.getElementById("memberDueAmount")?.value || 0);
+        const note = document.getElementById("memberNote")?.value || "";
+
+        if (!memberId) {
+          showToast("Please select a member.", "error");
+          return;
+        }
+        if (!Number.isFinite(dueAmount) || dueAmount < 0) {
+          showToast("Due amount must be a non-negative number.", "error");
+          return;
+        }
+
+        try {
+          await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members/${encodeURIComponent(memberId)}/balance-note`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              requesterId: uid,
+              dueAmount,
+              note,
+            }),
+          });
+          await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members/${encodeURIComponent(memberId)}/transactions`, {
+            method: "POST",
+            body: JSON.stringify({
+              requesterId: uid,
+              type: "due",
+              amount: dueAmount,
+              note: note || "Due updated by manager",
+            }),
+          });
+          showToast("Balance and note updated successfully.");
+          await loadManageMembers();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      }
+
+      async function handleAddPayment(event) {
+        event.preventDefault();
+        const uid = resolveUserId(currentUser);
+        if (!uid || !currentMessId) return;
+
+        const memberId = document.getElementById("paymentMember")?.value || "";
+        const amount = Number(document.getElementById("paymentAmount")?.value || 0);
+        const method = document.getElementById("paymentMethod")?.value || "cash";
+        const noteText = document.getElementById("paymentNote")?.value || "";
+
+        if (!memberId) {
+          showToast("Please select a member for payment.", "error");
+          return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showToast("Payment amount must be greater than zero.", "error");
+          return;
+        }
+
+        const member = allMembers.find((m) => memberRecordId(m) === String(memberId));
+        if (!member) {
+          showToast("Selected member not found.", "error");
+          return;
+        }
+
+        const currentDue = Number(member.dueAmount) || 0;
+        const updatedDue = Math.max(0, currentDue - amount);
+        const newLog = `[${new Date().toLocaleDateString()}] payment (${method}): ${amount}. ${noteText}`.trim();
+        const updatedNote = [member.memberNote || "", newLog].filter(Boolean).join("\n");
+
+        try {
+          await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members/${encodeURIComponent(memberId)}/balance-note`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              requesterId: uid,
+              dueAmount: updatedDue,
+              note: updatedNote,
+            }),
+          });
+          await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members/${encodeURIComponent(memberId)}/transactions`, {
+            method: "POST",
+            body: JSON.stringify({
+              requesterId: uid,
+              type: "payment",
+              amount,
+              paymentMethod: method,
+              note: noteText || "Payment recorded by manager",
+            }),
+          });
+          showToast("Payment added successfully.");
+          event.target.reset();
+          await loadManageMembers();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      }
+
+      function toggleMemberDeleteButtons(memberId, disabled) {
+        const mid = String(memberId || "").trim();
+        if (!mid) return;
+        const buttons = Array.from(document.querySelectorAll(".delete-member-btn, .remove-action"));
+        buttons
+          .filter((btn) => String(btn.getAttribute("data-member-id") || "").trim() === mid)
+          .forEach((btn) => {
+            if (disabled) {
+              btn.dataset.prevDisabled = btn.disabled ? "1" : "0";
+              btn.disabled = true;
+            } else {
+              const wasDisabled = btn.dataset.prevDisabled === "1";
+              delete btn.dataset.prevDisabled;
+              btn.disabled = wasDisabled;
+            }
+          });
+      }
+
+      async function handleDelete(memberId) {
+        const messId = String(currentMessId || "").trim();
+        const mid = String(memberId || "").trim();
+        if (!messId || !mid) {
+          showToast("Cannot remove member. Refresh the page and try again.", "error");
+          return;
+        }
+
+        const member = allMembers.find((m) => memberRecordId(m) === mid);
+        const displayName = member?.name || "this member";
+        const confirmed = await confirmRemoveMemberFromMess(displayName);
+        if (!confirmed) return;
+
+        toggleMemberDeleteButtons(mid, true);
+        try {
+          await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}/members/${encodeURIComponent(mid)}`, {
+            method: "DELETE",
+          });
+          await loadManageMembers();
+          showToast("Member removed successfully.");
+        } catch (error) {
+          showToast(error.message, "error");
+        } finally {
+          toggleMemberDeleteButtons(mid, false);
+        }
+      }
+
+      async function handleRoleUpdate(memberId, nextRole) {
+        const uid = resolveUserId(currentUser);
+        if (!uid || !currentMessId || !memberId) return;
+        try {
+          await apiRequest(`${API_BASE_URL}/api/mess/${encodeURIComponent(currentMessId)}/members/${encodeURIComponent(memberId)}/role`, {
+            method: "PATCH",
+            body: JSON.stringify({ requesterId: uid, role: nextRole }),
+          });
+          await loadManageMembers();
+          showToast("Member role updated.");
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      }
+
+      document.getElementById("membersTableBody")?.addEventListener("click", (event) => {
+        const fromEl = clickEventElement(event);
+        const deleteMemberBtn = fromEl && fromEl.closest && fromEl.closest(".delete-member-btn");
+        if (!deleteMemberBtn || deleteMemberBtn.disabled) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const memberId = deleteMemberBtn.getAttribute("data-member-id");
+        if (memberId) void handleDelete(memberId);
+      });
+
+      document.addEventListener("click", (event) => {
+        const el = clickEventElement(event);
+
+        const actionToggle = el && el.closest && el.closest(".action-toggle");
+        if (actionToggle) {
+          const menu = actionToggle.nextElementSibling;
+          if (menu) menu.classList.toggle("open");
+          return;
+        }
+
+        const actionButton = el && el.closest && el.closest(".action-dropdown button");
+        if (actionButton) {
+          const memberId = actionButton.getAttribute("data-member-id");
+          if (!memberId || actionButton.disabled) return;
+
+          if (actionButton.classList.contains("view-profile-action")) {
+            const member = allMembers.find((m) => memberRecordId(m) === String(memberId));
+            openMemberDrawer(member);
+          } else if (actionButton.classList.contains("add-due-action")) {
+            document.getElementById("selectedMember").value = memberId;
+            document.getElementById("memberDueAmount").focus();
+          } else if (actionButton.classList.contains("add-payment-action")) {
+            document.getElementById("paymentMember").value = memberId;
+            document.getElementById("paymentAmount").focus();
+          } else if (actionButton.classList.contains("remove-action")) {
+            handleDelete(memberId);
+          }
+
+          document.querySelectorAll(".action-dropdown.open").forEach((el) => el.classList.remove("open"));
+          return;
+        }
+
+        const row = el && el.closest && el.closest("tr.clickable-row");
+        if (row && !(el && el.closest && el.closest(".action-cell-stack")) && !(el && el.closest && el.closest(".role-select"))) {
+          const memberId = row.getAttribute("data-row-member-id");
+          const member = allMembers.find((m) => memberRecordId(m) === String(memberId || ""));
+          openMemberDrawer(member);
+        }
+
+        if (!(el && el.closest && el.closest(".action-cell-stack"))) {
+          document.querySelectorAll(".action-dropdown.open").forEach((dropdown) => dropdown.classList.remove("open"));
+        }
+      });
+
+      document.addEventListener("change", (event) => {
+        const roleSelect = event.target.closest(".role-select");
+        if (!roleSelect || roleSelect.disabled) return;
+        const memberId = roleSelect.getAttribute("data-member-id");
+        const nextRole = roleSelect.value;
+        handleRoleUpdate(memberId, nextRole);
+      });
+
+      document.getElementById("memberSearchForm")?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const searchValue = document.getElementById("memberSearchInput")?.value || "";
+        applySearchFilter(searchValue);
+      });
+
+      document.getElementById("memberSearchInput")?.addEventListener("input", (event) => {
+        updateSearchMeta("Searching...", true);
+        clearTimeout(searchTimeoutId);
+        searchTimeoutId = setTimeout(() => {
+          applySearchFilter(event.target.value);
+        }, 260);
+      });
+
+      document.getElementById("balanceNoteForm")?.addEventListener("submit", handleSaveBalanceNote);
+      document.getElementById("paymentForm")?.addEventListener("submit", handleAddPayment);
+      document.getElementById("memberDrawerOverlay")?.addEventListener("click", closeMemberDrawer);
+      document.getElementById("drawerCloseBtn")?.addEventListener("click", closeMemberDrawer);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMemberDrawer();
+      });
+
+      window.addEventListener("load", loadManageMembers);
+    </script>
+</body>
+</html>

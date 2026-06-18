@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage - MessMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --dash-bg: #111827;
+            --dash-surface: #1f2937;
+            --dash-surface-2: #252a33;
+            --dash-border: rgba(255, 255, 255, 0.08);
+            --dash-cyan: #22d3ee;
+            --dash-cyan-dim: rgba(34, 211, 238, 0.15);
+            --dash-text: #f9fafb;
+            --dash-muted: #9ca3af;
+            --sidebar-w: 260px;
+            --sidebar-collapsed-w: 72px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.manager-dashboard-page {
+            font-family: "Inter", "Poppins", sans-serif;
+            background: var(--dash-bg);
+            color: var(--dash-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .manager-app {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--dash-surface);
+            border-right: 1px solid var(--dash-border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.25rem 0;
+            justify-content: space-between;
+            transition: width 0.22s ease, transform 0.25s ease;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .sidebar {
+            width: var(--sidebar-collapsed-w);
+        }
+
+        .sidebar-brand {
+            padding: 0 1.25rem 1.25rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+            color: var(--dash-text);
+            cursor: pointer;
+        }
+
+        .sidebar-brand-mark {
+            display: none;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--dash-cyan);
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .sidebar-brand-text {
+            display: none;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .sidebar-brand-mark {
+            display: block;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .sidebar-brand {
+            padding-left: 0.65rem;
+            padding-right: 0.65rem;
+            text-align: center;
+        }
+
+        .sidebar nav {
+            padding: 0 0.75rem;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav ul li {
+            margin: 6px 0;
+            position: relative;
+        }
+
+        .sidebar nav ul li a {
+            text-decoration: none;
+            color: var(--dash-muted);
+            font-weight: 500;
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            border-radius: 10px;
+            transition: background 0.2s, color 0.2s;
+            position: relative;
+            font-size: 0.9rem;
+        }
+
+        .sidebar nav ul li a .nav-text {
+            flex: 1;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .sidebar nav ul li a {
+            justify-content: center;
+            gap: 0;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .nav-text {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .sidebar nav ul li a.active {
+            color: var(--dash-cyan);
+            background: var(--dash-cyan-dim);
+            font-weight: 600;
+        }
+
+        .sidebar nav ul li a:not(.active):hover {
+            color: var(--dash-text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar .badge {
+            margin-left: auto;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .sidebar .badge {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            margin: 0;
+            font-size: 0.65rem;
+            min-width: 1.1rem;
+            padding: 1px 5px;
+        }
+
+        .logout {
+            padding: 0 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .logout button {
+            background: transparent;
+            color: var(--dash-muted);
+            font-weight: 600;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--dash-border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+
+        .logout button:hover {
+            border-color: var(--dash-cyan);
+            color: var(--dash-cyan);
+            background: var(--dash-cyan-dim);
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .logout button span.nav-text {
+            display: none;
+        }
+
+        .manager-app.is-collapsed:not(.is-mobile-open) .logout button {
+            padding: 0.65rem;
+        }
+
+        /* Main area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: linear-gradient(180deg, #111827 0%, #0f1419 100%);
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.75rem;
+            border-bottom: 1px solid var(--dash-border);
+            background: rgba(17, 24, 39, 0.9);
+            backdrop-filter: blur(8px);
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .sidebar-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border: 1px solid var(--dash-border);
+            border-radius: 12px;
+            background: var(--dash-surface-2);
+            color: var(--dash-text);
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+        }
+
+        .sidebar-toggle:hover {
+            border-color: var(--dash-cyan);
+            color: var(--dash-cyan);
+            background: var(--dash-cyan-dim);
+        }
+
+        .sidebar-toggle:focus-visible {
+            outline: 2px solid var(--dash-cyan);
+            outline-offset: 2px;
+        }
+
+        .top-bar .page-heading {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--dash-text);
+        }
+
+        .user-chip-link {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 0.25rem 0.45rem;
+            margin: -0.25rem -0.45rem;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .user-chip-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .user-chip-link:focus-visible {
+            outline: 2px solid var(--dash-cyan);
+            outline-offset: 2px;
+        }
+
+        .user-chip .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--dash-cyan), #0891b2);
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-chip .user-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--dash-text);
+        }
+
+        .user-chip .chevron {
+            color: var(--dash-muted);
+            font-size: 0.65rem;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            padding: 1.5rem 1.75rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-bar input {
+            padding: 12px 18px;
+            padding-left: 45px; 
+            border-radius: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-text-main);
+            width: 300px; 
+            transition: all 0.3s;
+        }
+        
+        .search-bar input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .search-bar input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--color-primary);
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            color: var(--color-text-secondary);
+            font-size: 1.1em;
+        }
+
+        /* Cards Grid */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-medium);
+        }
+
+        .card {
+            background: var(--color-sidebar-bg);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-medium);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 255, 183, 0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 255, 183, 0.25);
+        }
+
+        .card h2 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-small);
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            color: var(--color-text-secondary);
+            font-size: 0.9em;
+            margin-bottom: var(--spacing-medium);
+            flex-grow: 1; 
+        }
+
+        .card button {
+            background: var(--color-primary);
+            color: var(--color-background-dark);
+            border: none;
+            padding: 12px 20px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            align-self: flex-start;
+        }
+
+        .card button:hover {
+            background: #25ffd4;
+            transform: scale(1.02);
+        }
+
+        /* Join Request Modal */
+        .badge {
+            background: var(--color-secondary);
+            color: #ffffff;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: auto;
+            display: inline-block;
+            line-height: 1.2;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 700px;
+            max-height: 80vh;
+            background: #172a45;
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(0, 255, 183, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-header h2 {
+            color: var(--color-primary);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .close-btn {
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .close-btn:hover {
+            color: var(--color-secondary);
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .request-item {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #00ffb7;
+            color: #0a192f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .user-details h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .timestamp {
+            color: var(--color-text-secondary);
+            font-size: 0.82rem;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-accept, .btn-reject {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-accept {
+            background: var(--color-primary);
+            color: #0a192f;
+        }
+
+        .btn-reject {
+            background: var(--color-secondary);
+            color: #ffffff;
+        }
+
+        .btn-mark-read {
+            background: rgba(34, 211, 238, 0.2);
+            color: #67e8f9;
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-mark-read:hover {
+            background: rgba(34, 211, 238, 0.35);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: var(--color-text-secondary);
+        }
+
+        @media (max-width: 1024px) {
+            .search-bar input {
+                width: 220px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 250;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.25s ease;
+            }
+
+            .manager-app.is-mobile-open .sidebar-backdrop {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                height: 100dvh;
+                width: min(288px, 88vw);
+                z-index: 300;
+                transform: translateX(-100%);
+                box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+                overflow-y: auto;
+            }
+
+            .manager-app.is-mobile-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .manager-app.is-collapsed .sidebar {
+                width: min(288px, 88vw);
+            }
+
+            .manager-app.is-collapsed .sidebar-brand-text,
+            .manager-app.is-collapsed .nav-text {
+                position: static;
+                width: auto;
+                height: auto;
+                margin: 0;
+                clip: auto;
+                overflow: visible;
+                white-space: normal;
+            }
+
+            .manager-app.is-collapsed .sidebar nav ul li a {
+                justify-content: flex-start;
+                gap: 0.65rem;
+            }
+
+            .manager-app.is-collapsed .sidebar .badge {
+                position: static;
+                margin-left: auto;
+            }
+
+            .manager-app.is-collapsed .logout button span.nav-text {
+                display: inline;
+            }
+
+            .manager-app.is-collapsed .logout button {
+                padding: 0.65rem 0.85rem;
+            }
+
+            .main-area {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-main {
+                padding: 1rem;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-bar input {
+                width: 100%;
+            }
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/unified-theme.css" />
+    <link rel="stylesheet" href="../css/common-ui.css" />
+</head>
+<body class="manager-dashboard-page">
+    <div id="managerApp" class="manager-app">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div>
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-text">Messmate</span>
+                    <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li>
+                            <a class="active" href="manager.html">
+                                <i class="fas fa-th-large"></i>
+                                <span class="nav-text">Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mymess.html">
+                                <i class="fas fa-home"></i>
+                                <span class="nav-text">My Mess</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="member.html">
+                                <i class="fas fa-users"></i>
+                                <span class="nav-text">Members</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" id="joinRequestsLink">
+                                <i class="fas fa-user-plus"></i>
+                                <span class="nav-text">Join Requests</span>
+                                <span id="requestBadge" class="badge" style="display:none;">0</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" id="memberReportsLink">
+                                <i class="fas fa-flag"></i>
+                                <span class="nav-text">Member Reports</span>
+                                <span id="reportsBadge" class="badge" style="display:none;">0</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mealEntry.html">
+                                <i class="fas fa-utensils"></i>
+                                <span class="nav-text">Meal entry</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="expense.html">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span class="nav-text">Expenses</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="notice-upload.html">
+                                <i class="fas fa-file-upload"></i>
+                                <span class="nav-text">Chats</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="notice.html">
+                                <i class="fas fa-bell"></i>
+                                <span class="nav-text">View Notices</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="settings.html">
+                                <i class="fas fa-cogs"></i>
+                                <span class="nav-text">Settings</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="logout">
+                <button id="logoutBtn" type="button">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <h1 class="page-heading">Manage Mess</h1>
+                </div>
+                <div class="user-chip" id="userChip">
+                    <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+                        <span class="avatar" id="headerAvatar">?</span>
+                        <span class="user-name" id="headerUserName">Manager</span>
+                        <span class="chevron" aria-hidden="true">▼</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard-main">
+                <div class="header">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search member or expense..." />
+                    </div>
+                </div>
+
+                <div class="cards">
+            <div class="card glass-card">
+                <h2>
+                    <i class="fas fa-user-friends"></i> Manage Members
+                </h2>
+                <p>Add, update, or remove members, adjust roles, and view individual contributions.</p>
+                <button onclick="window.location.href='manageMember.html'">Open</button>
+            </div>
+
+            <div class="card glass-card">
+                <h2>
+                    <i class="fas fa-money-bill-wave"></i> Manage Expenses
+                </h2>
+                <p>Track, modify, and analyze daily or monthly expenses and split the costs.</p>
+                <button onclick="window.location.href='expense.html'">Open</button>
+            </div>
+
+            <div class="card glass-card">
+                <h2>
+                    <i class="fas fa-utensils"></i> Manage Meals
+                </h2>
+                <p>Adjust meal rates, update daily consumption records, and compare past data.</p>
+                <button onclick="window.location.href='mealEntry.html'">Open</button>
+            </div>
+            
+            <div class="card glass-card">
+                <h2>
+                    <i class="fas fa-bullhorn"></i> Upload Notice
+                </h2>
+                <p>Create and post important announcements, rules, and updates for all mess members.</p>
+                <button onclick="window.location.href='notice-upload.html'">Open</button>
+            </div>
+
+            <div class="card glass-card">
+                <h2>
+                    <i class="fas fa-cog"></i> Mess Settings
+                </h2>
+                <p>Update mess information, manage admin roles, and configure system preferences.</p>
+                <button onclick="window.location.href='settings.html'">Open</button>
+            </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Join Requests</h2>
+                <button type="button" class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="empty-state">Loading requests...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="reportsModalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-flag"></i> Reports from members</h2>
+                <button type="button" class="close-btn" id="reportsModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="reportsModalBody">
+                <div class="empty-state">Loading reports...</div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="../js/app-shell.js"></script>
+    <script type="module" src="../js/manager.js"></script>
+</body>
+</html>

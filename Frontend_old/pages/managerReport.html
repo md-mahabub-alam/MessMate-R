@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Manager - MessMate</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/unified-theme.css" />
+    <link rel="stylesheet" href="../css/common-ui.css" />
+    <link rel="stylesheet" href="../css/app-shell.css" />
+    <style>
+        body.messmate-shell-page { font-family: "Poppins", sans-serif; }
+        
+        /* --- Report Form Styles --- */
+        .report-section {
+            padding: 0;
+            text-align: center;
+        }
+        
+        .report-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.2); /* Red shadow emphasis */
+            width: 90%;
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            text-align: left;
+        }
+        
+        .report-card h1 {
+            color: var(--color-danger);
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+        
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--color-text-main);
+            font-family: "Poppins", sans-serif;
+            font-size: 1em;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--color-danger);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px 0;
+            background: var(--color-danger);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 30px;
+        }
+        
+        .btn-submit:hover {
+            background: #ff7575;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .report-status {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .report-status.show { display: block; }
+        .report-status.ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+        .report-status.err { background: rgba(248, 113, 113, 0.12); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
+
+        .my-reports-panel {
+            width: 90%;
+            max-width: 550px;
+            margin: 0 auto 48px;
+            padding: 20px 24px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: left;
+        }
+        .my-reports-panel h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--color-text-main); }
+        .my-report-row {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.88rem;
+        }
+        .my-report-row:last-child { border-bottom: none; }
+        .my-report-row .sub { color: var(--color-text-secondary); font-size: 0.8rem; margin-top: 4px; }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .report-card {
+                margin: 20px auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="messmate-shell-page">
+    <div id="appShell" class="app-shell">
+      <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <div>
+          <div class="sidebar-brand">
+            <span class="sidebar-brand-text">Messmate</span>
+            <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+          </div>
+          <ul class="sidebar-nav">
+            <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+            <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+            <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+            <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+            <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+            <li><a class="active" href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+            <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+            <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+          </ul>
+        </div>
+        <ul class="sidebar-footer">
+          <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+          <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+        </ul>
+      </aside>
+      <div class="main-area">
+        <header class="top-bar">
+          <div class="top-bar-left">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+              <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <h1 class="page-heading">Report Manager</h1>
+          </div>
+          <div class="user-chip">
+            <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+              <span class="avatar" id="headerAvatar">?</span>
+              <span id="headerUserName">User</span>
+            </a>
+          </div>
+        </header>
+        <main class="dashboard-main report-section">
+        <div id="myReportsPanel" class="my-reports-panel glass-card" style="display:none;">
+            <h2><i class="fas fa-inbox"></i> Your recent reports</h2>
+            <div id="myReportsList">Loading…</div>
+        </div>
+        <div class="report-card glass-card">
+            <h1><i class="fas fa-exclamation-triangle"></i> Submit a Report / Complaint</h1>
+            <p class="muted" style="text-align:center;margin-bottom:16px;font-size:0.88rem;color:var(--color-text-secondary);">
+              Reports go directly to your mess manager for this mess only.
+            </p>
+
+            <div id="reportStatus" class="report-status" role="status"></div>
+            
+            <form id="reportForm">
+                
+                <div class="form-group">
+                    <label for="messName">Mess Name</label>
+                    <input type="text" id="messName" name="messName" value="" readonly required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportType">Complaint Category</label>
+                    <select id="reportType" name="reportType" required>
+                        <option value="" disabled selected>Select the type of issue</option>
+                        <option value="manager_conduct">Manager/Asst. Manager Conduct</option>
+                        <option value="meal_quality">Meal Quality/Hygiene</option>
+                        <option value="expense_discrepancy">Expense/Billing Discrepancy</option>
+                        <option value="maintenance">Maintenance/Facilities Issue</option>
+                        <option value="member_conflict">Conflict with Other Members</option>
+                        <option value="other">Other General Issue</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Short Subject/Title</label>
+                    <input type="text" id="subject" name="subject" placeholder="e.g., Late meals, Unjust expense calculation" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="details">Detailed Description of the Complaint</label>
+                    <textarea id="details" name="details" placeholder="Please provide specific dates, times, and facts related to your complaint." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact">Preferred Contact (Email/Phone)</label>
+                    <input type="text" id="contact" name="contact" placeholder="For follow-up, optional.">
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i> Submit Report
+                </button>
+            </form>
+        </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="../js/app-shell.js"></script>
+    <script>
+      initMessmateShellRoleNav();
+      initMessmateShellUserChip();
+      wireMessmateShellLogout();
+      initMessmateAppShell("messmateSidebarCollapsed");
+    </script>
+    <script>
+      (function () {
+        const API_BASE_URL = "http://localhost:5001";
+        const REPORT_TYPE_LABELS = {
+          manager_conduct: "Manager conduct",
+          meal_quality: "Meal quality / hygiene",
+          expense_discrepancy: "Expense / billing",
+          maintenance: "Maintenance / facilities",
+          member_conflict: "Member conflict",
+          other: "Other",
+        };
+
+        function escapeHtml(s) {
+          return String(s ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function showReportStatus(message, ok) {
+          const el = document.getElementById("reportStatus");
+          if (!el) return;
+          el.textContent = message;
+          el.className = "report-status show " + (ok ? "ok" : "err");
+        }
+
+        function hideReportStatus() {
+          const el = document.getElementById("reportStatus");
+          if (!el) return;
+          el.className = "report-status";
+          el.textContent = "";
+        }
+
+        async function boot() {
+          const token = localStorage.getItem("token");
+          if (!token) {
+            window.location.href = "login.html";
+            return;
+          }
+
+          let user = null;
+          try {
+            const res = await fetch(API_BASE_URL + "/api/user/me", {
+              headers: { Authorization: "Bearer " + token },
+            });
+            if (res.ok) {
+              const data = await res.json();
+              user = data.user || null;
+              if (user) localStorage.setItem("user", JSON.stringify(user));
+            }
+          } catch (_) {}
+
+          if (!user) {
+            try {
+              user = JSON.parse(localStorage.getItem("user") || "null");
+            } catch (_) {
+              user = null;
+            }
+          }
+
+          const messNameEl = document.getElementById("messName");
+          const panel = document.getElementById("myReportsPanel");
+          const listEl = document.getElementById("myReportsList");
+
+          if (!user?.messId) {
+            if (messNameEl) messNameEl.value = "Join a mess first";
+            showReportStatus("You need to join a mess before you can report to its manager.", false);
+            const form = document.getElementById("reportForm");
+            if (form) {
+              form.querySelectorAll("input, select, textarea, button").forEach((el) => {
+                if (el.type !== "button") el.disabled = true;
+              });
+            }
+            if (panel) panel.style.display = "none";
+            return;
+          }
+
+          if (messNameEl) messNameEl.value = user.messName || "Your mess";
+
+          async function loadMyReports() {
+            if (!panel || !listEl) return;
+            panel.style.display = "block";
+            try {
+              const res = await fetch(API_BASE_URL + "/api/user/me/submitted-reports", {
+                headers: { Authorization: "Bearer " + token },
+              });
+              const data = res.ok ? await res.json() : {};
+              const rows = Array.isArray(data.reports) ? data.reports : [];
+              if (!rows.length) {
+                listEl.innerHTML = '<p class="muted" style="margin:0;color:var(--color-text-secondary);">No submissions yet.</p>';
+                return;
+              }
+              listEl.innerHTML = rows
+                .slice(0, 8)
+                .map((r) => {
+                  const label = REPORT_TYPE_LABELS[r.reportType] || r.reportType;
+                  const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : "";
+                  const st = r.status === "read" ? "Seen by manager" : "Sent";
+                  return (
+                    '<div class="my-report-row">' +
+                    "<strong>" +
+                    escapeHtml(label) +
+                    "</strong> — " +
+                    escapeHtml(r.subject || "") +
+                    '<div class="sub">' +
+                    escapeHtml(when) +
+                    " · " +
+                    escapeHtml(st) +
+                    "</div></div>"
+                  );
+                })
+                .join("");
+            } catch (_) {
+              listEl.innerHTML = '<p class="muted">Could not load your reports.</p>';
+            }
+          }
+
+          await loadMyReports();
+
+          const form = document.getElementById("reportForm");
+          const submitBtn = form?.querySelector(".btn-submit");
+          form?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            hideReportStatus();
+            const reportType = document.getElementById("reportType")?.value;
+            const subject = document.getElementById("subject")?.value?.trim();
+            const details = document.getElementById("details")?.value?.trim();
+            const contact = document.getElementById("contact")?.value?.trim() || "";
+
+            if (!reportType || !subject || !details) {
+              showReportStatus("Please fill category, subject, and details.", false);
+              return;
+            }
+
+            const uid =
+              (typeof window.getMessmateUserId === "function" ? window.getMessmateUserId(user) : "") ||
+              user._id ||
+              user.id;
+            const body = {
+              requesterId: uid,
+              reportType,
+              subject,
+              details,
+              contact,
+            };
+
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+            }
+
+            try {
+              const res = await fetch(
+                API_BASE_URL + "/api/mess/" + encodeURIComponent(user.messId) + "/reports",
+                {
+                  method: "POST",
+                  headers: {
+                    Authorization: "Bearer " + token,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify(body),
+                }
+              );
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                showReportStatus(data.message || "Could not submit report.", false);
+              } else {
+                showReportStatus(data.message || "Report sent to your mess manager.", true);
+                form.reset();
+                await loadMyReports();
+              }
+            } catch (_) {
+              showReportStatus("Network error. Try again.", false);
+            } finally {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+              }
+            }
+          });
+        }
+
+        boot();
+      })();
+    </script>
+</body>
+</html>

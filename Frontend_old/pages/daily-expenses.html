@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Expenses | MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    * { font-family: "Poppins", sans-serif; }
+
+    .records-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      color: var(--accent);
+      font-size: 1.6rem;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: #081428;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .date-picker {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--field-bg);
+      color: var(--text-main);
+      padding: 8px 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--text-main);
+      background: rgba(122, 166, 255, 0.15);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      color: #081428;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    }
+
+    .meta {
+      margin-bottom: 14px;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      background: rgba(8, 17, 38, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .summary-card .label {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .summary-card .value {
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    table {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .muted {
+      text-align: center;
+      color: var(--text-soft);
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--field-bg);
+    }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a class="active" href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Expense Records</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <div class="records-wrap glass-card">
+
+    <div class="header-row">
+      <h1>Expense Records</h1>
+      <a class="back-link" href="expense.html">Manage Expense</a>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <p class="label">Current Month Expense</p>
+        <p class="value" id="monthExpenseValue">৳0.00</p>
+      </div>
+      <div class="summary-card">
+        <p class="label">Current Month Meal</p>
+        <p class="value" id="monthMealValue">0.00</p>
+      </div>
+      <div class="summary-card">
+        <p class="label">Meal Rate</p>
+        <p class="value" id="mealRateValue">৳0.00</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="dailyTab" class="tab-btn active" type="button">Daily Expenses</button>
+      <button id="utilitiesTab" class="tab-btn" type="button">Monthly Utilities</button>
+    </div>
+
+    <div class="toolbar">
+      <input id="dateFilter" class="date-picker" type="date" />
+      <button id="exportCsvBtn" class="action-btn" type="button">Export CSV</button>
+      <button id="exportPdfBtn" class="action-btn" type="button">Export PDF</button>
+    </div>
+
+          <p id="metaText" class="meta">Loading expenses...</p>
+          <div id="tableWrap"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+  </script>
+  <script>
+    const API_BASE_URL = "http://localhost:5001";
+    const tableWrap = document.getElementById("tableWrap");
+    const metaText = document.getElementById("metaText");
+    const dailyTab = document.getElementById("dailyTab");
+    const utilitiesTab = document.getElementById("utilitiesTab");
+    const monthExpenseValue = document.getElementById("monthExpenseValue");
+    const monthMealValue = document.getElementById("monthMealValue");
+    const mealRateValue = document.getElementById("mealRateValue");
+    const dateFilter = document.getElementById("dateFilter");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const exportPdfBtn = document.getElementById("exportPdfBtn");
+
+    let dailyExpenses = [];
+    let monthlyUtilities = [];
+    let activeTab = "daily";
+
+    function getMessIdFromStorage() {
+      try {
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        return user?.messId || null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function formatDate(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "-";
+      return date.toISOString().split("T")[0];
+    }
+
+    function renderEmpty(message) {
+      tableWrap.innerHTML = `<div class="muted">${message}</div>`;
+    }
+
+    function formatAmount(value) {
+      return Number(value || 0).toFixed(2);
+    }
+
+    function getEntryDateKey(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toISOString().split("T")[0];
+    }
+
+    function getFilteredRows(rows) {
+      const selectedDate = dateFilter.value;
+      if (!selectedDate) return rows.slice();
+      return rows.filter((row) => getEntryDateKey(row.date) === selectedDate);
+    }
+
+    function getCurrentRows() {
+      return activeTab === "daily" ? getFilteredRows(dailyExpenses) : getFilteredRows(monthlyUtilities);
+    }
+
+    function renderTable(rows, itemKeyLabel, itemKey) {
+      if (!rows.length) {
+        renderEmpty("No expense records found yet.");
+        return;
+      }
+
+      const tableRows = rows
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .map((row) => `
+          <tr>
+            <td>${formatDate(row.date)}</td>
+            <td>${row[itemKey] || "-"}</td>
+            <td>৳${Number(row.amount || 0).toFixed(2)}</td>
+          </tr>
+        `)
+        .join("");
+
+      tableWrap.innerHTML = `
+        <table class="glass-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>${itemKeyLabel}</th>
+              <th>Amount (৳)</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      `;
+    }
+
+    function setActiveTab(type) {
+      const isDaily = type === "daily";
+      activeTab = type;
+      const rows = isDaily ? getFilteredRows(dailyExpenses) : getFilteredRows(monthlyUtilities);
+      dailyTab.classList.toggle("active", isDaily);
+      utilitiesTab.classList.toggle("active", !isDaily);
+      metaText.textContent = isDaily
+        ? `Showing ${rows.length} daily expense item(s).`
+        : `Showing ${rows.length} monthly utility item(s).`;
+      if (isDaily) {
+        renderTable(rows, "Item", "item");
+      } else {
+        renderTable(rows, "Utility", "name");
+      }
+    }
+
+    function exportCsv() {
+      const rows = getCurrentRows();
+      if (!rows.length) {
+        alert("No rows available to export.");
+        return;
+      }
+
+      const label = activeTab === "daily" ? "item" : "utility";
+      const getLabelValue = (row) => (activeTab === "daily" ? row.item : row.name) || "";
+      const csvLines = [
+        `date,${label},amount`,
+        ...rows
+          .slice()
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .map((row) => `${formatDate(row.date)},"${String(getLabelValue(row)).replace(/"/g, '""')}",${Number(row.amount || 0)}`)
+      ];
+
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      const suffix = dateFilter.value || "all";
+      link.download = `${activeTab}-expenses-${suffix}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    async function loadExpenses() {
+      const messId = getMessIdFromStorage();
+      if (!messId) {
+        metaText.textContent = "Mess not found for this user.";
+        renderEmpty("Join a mess first, then add expenses.");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch expense data.");
+        }
+
+        const mess = await response.json();
+        dailyExpenses = Array.isArray(mess.dailyExpenses) ? mess.dailyExpenses : [];
+        monthlyUtilities = Array.isArray(mess.monthlyUtilities) ? mess.monthlyUtilities : [];
+        monthExpenseValue.textContent = `৳${formatAmount(mess.currentMonthExpense)}`;
+        monthMealValue.textContent = formatAmount(mess.currentMonthMeal);
+        mealRateValue.textContent = `৳${formatAmount(mess.avgMealRate)}`;
+        setActiveTab("daily");
+      } catch (error) {
+        metaText.textContent = "Could not load expense records.";
+        renderEmpty(error.message || "Something went wrong.");
+      }
+    }
+
+    dailyTab.addEventListener("click", () => setActiveTab("daily"));
+    utilitiesTab.addEventListener("click", () => setActiveTab("utilities"));
+    const openDatePicker = () => {
+      if (typeof dateFilter.showPicker === "function") {
+        dateFilter.showPicker();
+      }
+    };
+    dateFilter.addEventListener("click", openDatePicker);
+    dateFilter.addEventListener("focus", openDatePicker);
+    dateFilter.addEventListener("change", () => setActiveTab(activeTab));
+    exportCsvBtn.addEventListener("click", exportCsv);
+    exportPdfBtn.addEventListener("click", () => window.print());
+
+    dateFilter.value = new Date().toISOString().split("T")[0];
+    loadExpenses();
+  </script>
+</body>
+</html>

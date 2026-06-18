@@ -1,0 +1,19 @@
+{
+  "name": "messmate",
+  "version": "1.0.0",
+  "scripts": {
+    "backend": "npm start --prefix Backend",
+    "backend:dev": "npm run dev --prefix Backend",
+    "frontend": "npm run dev --prefix Frontend",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "dev:watch": "concurrently \"npm run backend:dev\" \"npm run frontend\"",
+    "install-all": "npm install --prefix Frontend && npm install --prefix Backend"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

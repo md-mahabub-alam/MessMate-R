@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Meal Entry - MessMate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <style>
+    :root {
+      --dash-bg: #111827;
+      --dash-surface: #1f2937;
+      --dash-surface-2: #252a33;
+      --dash-border: rgba(255, 255, 255, 0.08);
+      --dash-cyan: #22d3ee;
+      --dash-cyan-dim: rgba(34, 211, 238, 0.15);
+      --dash-text: #f9fafb;
+      --dash-muted: #9ca3af;
+      --sidebar-w: 260px;
+      --sidebar-collapsed-w: 72px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body.meal-entry-page {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--dash-bg) !important;
+      color: var(--dash-text) !important;
+    }
+
+    .meal-app {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+    }
+
+    /* ----- Sidebar ----- */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--dash-surface);
+      border-right: 1px solid var(--dash-border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 0;
+      transition: width 0.22s ease, transform 0.25s ease;
+    }
+
+    .meal-app.is-collapsed:not(.is-mobile-open) .sidebar {
+      width: var(--sidebar-collapsed-w);
+    }
+
+    .meal-app.is-collapsed:not(.is-mobile-open) .sidebar-brand {
+      padding-left: 0.65rem;
+      padding-right: 0.65rem;
+      text-align: center;
+    }
+
+    .meal-app.is-collapsed:not(.is-mobile-open) .sidebar-brand-text {
+      display: none;
+    }
+
+    .meal-app.is-collapsed:not(.is-mobile-open) .sidebar-nav a,
+    .meal-app.is-collapsed:not(.is-mobile-open) .sidebar-footer a {
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+
+    .meal-app.is-collapsed:not(.is-mobile-open) .nav-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .sidebar-brand {
+      padding: 0 1.25rem 1.5rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: var(--dash-text);
+      cursor: pointer;
+    }
+
+    .sidebar-brand-mark {
+      display: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--dash-cyan);
+    }
+
+    .meal-app.is-collapsed:not(.is-mobile-open) .sidebar-brand-mark {
+      display: block;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0 0.75rem;
+      flex: 1;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      position: relative;
+      color: var(--dash-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .sidebar-nav a:hover {
+      color: var(--dash-text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-nav a.active {
+      color: var(--dash-cyan);
+      background: var(--dash-cyan-dim);
+    }
+
+    .sidebar-nav .nav-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      opacity: 0.9;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--dash-border);
+      margin-top: auto;
+      padding: 1rem 0.75rem 0;
+      list-style: none;
+    }
+
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      color: var(--dash-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      position: relative;
+    }
+
+    .sidebar-footer a:hover {
+      color: var(--dash-text);
+    }
+
+    /* ----- Main ----- */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: linear-gradient(180deg, #111827 0%, #0f1419 100%);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.75rem;
+      border-bottom: 1px solid var(--dash-border);
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .sidebar-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border: 1px solid var(--dash-border);
+      border-radius: 12px;
+      background: var(--dash-surface-2);
+      color: var(--dash-text);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .sidebar-toggle:hover {
+      border-color: var(--dash-cyan);
+      color: var(--dash-cyan);
+      background: var(--dash-cyan-dim);
+    }
+
+    .sidebar-toggle:focus-visible {
+      outline: 2px solid var(--dash-cyan);
+      outline-offset: 2px;
+    }
+
+    .top-bar .page-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--dash-text);
+    }
+
+    .user-chip-link {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 0.25rem 0.45rem;
+      margin: -0.25rem -0.45rem;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .user-chip-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .user-chip-link:focus-visible {
+      outline: 2px solid var(--dash-cyan);
+      outline-offset: 2px;
+    }
+
+    .user-chip .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dash-cyan), #0891b2);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-chip .user-name {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--dash-text);
+    }
+
+    .user-chip .chevron {
+      color: var(--dash-muted);
+      font-size: 0.65rem;
+    }
+
+    .dashboard-main {
+      padding: 1.5rem 1.75rem 2rem;
+      flex: 1;
+    }
+
+    .hero-card {
+      background: var(--dash-surface);
+      border: 1px solid var(--dash-border);
+      border-radius: 20px;
+      padding: 1.75rem 1.75rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-card .hero-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--dash-text);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-card .mess-subtitle {
+      margin: 0 0 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--dash-muted);
+      text-transform: uppercase;
+    }
+
+    .hero-card .hero-desc {
+      margin: 0 0 1.25rem;
+      font-size: 0.9rem;
+      color: var(--dash-muted);
+      line-height: 1.5;
+      max-width: 52ch;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .toolbar-row label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dash-muted);
+    }
+
+    .date-field {
+      border: 1px solid var(--dash-border);
+      border-radius: 10px;
+      background: var(--dash-surface-2);
+      color: var(--dash-text);
+      padding: 0.55rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .date-field:focus {
+      outline: none;
+      border-color: var(--dash-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-tile {
+      background: var(--dash-surface-2);
+      border: 1px solid var(--dash-border);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+    }
+
+    .stat-tile .label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dash-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-tile .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--dash-cyan);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--dash-border);
+      margin-bottom: 1.5rem;
+    }
+
+    .meal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .meal-table thead th {
+      text-align: center;
+      padding: 0.85rem 0.65rem;
+      background: var(--dash-surface-2);
+      color: var(--dash-muted);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--dash-border);
+    }
+
+    .meal-table thead th:first-child {
+      text-align: left;
+      padding-left: 1rem;
+    }
+
+    .meal-table tbody td {
+      padding: 0.65rem;
+      text-align: center;
+      border-bottom: 1px solid var(--dash-border);
+      color: var(--dash-text);
+    }
+
+    .meal-table tbody td:first-child {
+      text-align: left;
+      padding-left: 1rem;
+      font-weight: 500;
+    }
+
+    .meal-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .meal-table tbody tr:hover {
+      background: rgba(34, 211, 238, 0.04);
+    }
+
+    .meal-table input[type="number"] {
+      width: 4rem;
+      padding: 0.45rem 0.35rem;
+      border-radius: 8px;
+      border: 1px solid var(--dash-border);
+      background: var(--dash-bg);
+      color: var(--dash-text);
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .meal-table input[type="number"]:focus {
+      outline: none;
+      border-color: var(--dash-cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
+    }
+
+    .month-total-cell {
+      color: var(--dash-muted);
+      font-weight: 600;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--dash-cyan);
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.35rem;
+      border-radius: 12px;
+      border: 2px solid var(--dash-cyan);
+      background: transparent;
+      color: var(--dash-cyan);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: var(--dash-cyan-dim);
+    }
+
+    /* Access denied */
+    .denied-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: var(--dash-bg);
+    }
+
+    .denied {
+      max-width: 420px;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid var(--dash-border);
+      border-radius: 20px;
+      background: var(--dash-surface);
+    }
+
+    .denied h2 {
+      margin: 0 0 0.5rem;
+      color: var(--dash-text);
+      font-size: 1.35rem;
+    }
+
+    .denied p {
+      color: var(--dash-muted);
+      margin: 0 0 1.25rem;
+      line-height: 1.5;
+    }
+
+    .denied a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      background: var(--dash-cyan);
+      color: #0f172a;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 250;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+
+      .meal-app.is-mobile-open .sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        height: 100dvh;
+        width: min(288px, 88vw);
+        max-width: 100%;
+        z-index: 300;
+        transform: translateX(-100%);
+        flex-direction: column;
+        flex-wrap: nowrap;
+        padding: 1.25rem 0;
+        overflow-y: auto;
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+      }
+
+      .meal-app.is-mobile-open .sidebar {
+        transform: translateX(0);
+      }
+
+      .meal-app.is-collapsed .sidebar {
+        width: min(288px, 88vw);
+      }
+
+      .meal-app.is-collapsed .sidebar-brand-text,
+      .meal-app.is-collapsed .nav-text {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        clip: auto;
+        overflow: visible;
+        white-space: normal;
+      }
+
+      .meal-app.is-collapsed .sidebar-nav a,
+      .meal-app.is-collapsed .sidebar-footer a {
+        justify-content: flex-start;
+        gap: 0.65rem;
+      }
+
+      .main-area {
+        width: 100%;
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body class="meal-entry-page">
+  <div id="accessDenied" class="denied-shell" style="display: none;">
+    <div class="denied">
+      <h2>Manager only</h2>
+      <p>Meal entry is restricted to the mess manager.</p>
+      <a href="mymess.html">Back to My Mess</a>
+    </div>
+  </div>
+
+  <div id="app" class="meal-app" style="display: none;">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span class="sidebar-brand-text">Messmate</span>
+        <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a href="mymess.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="nav-text">Home</span>
+        </a></li>
+        <li><a href="member.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span class="nav-text">Members</span>
+        </a></li>
+        <li><a href="daily-expenses.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span class="nav-text">Meal records</span>
+        </a></li>
+        <li><a class="active" href="mealEntry.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="nav-text">Meal entry</span>
+        </a></li>
+        <li><a href="managerReport.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="nav-text">Reports</span>
+        </a></li>
+        <li id="settingsNavItem" style="display:none;"><a href="settings.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="nav-text">Settings</span>
+        </a></li>
+      </ul>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="nav-text">Profile</span>
+        </a></li>
+        <li><a href="notice.html">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span class="nav-text">Notifications</span>
+        </a></li>
+        <li><a href="#" id="signOutLink">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span class="nav-text">Sign out</span>
+        </a></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg class="icon-menu" width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Daily Meal Entry</h1>
+        </div>
+        <div class="user-chip" id="userChip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span class="user-name" id="headerUserName">Manager</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <div class="hero-card">
+          <h2 class="hero-title">Daily Meal Entry</h2>
+          <p class="mess-subtitle" id="messSubtitle">Your mess</p>
+          <p class="hero-desc">Record breakfast, lunch, and dinner counts per member for the selected day. Totals feed into this month’s meal count and meal rate.</p>
+
+          <div class="toolbar-row">
+            <label for="entryDate">Entry date</label>
+            <input type="date" id="entryDate" class="date-field" />
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <div class="label">Month meals (all)</div>
+              <div class="value" id="statMonthMeals">0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="label">Month expense</div>
+              <div class="value" id="statMonthExpense">৳0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="label">Meal rate</div>
+              <div class="value" id="statMealRate">৳0</div>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="meal-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Meals this month</th>
+                  <th>Breakfast</th>
+                  <th>Lunch</th>
+                  <th>Dinner</th>
+                </tr>
+              </thead>
+              <tbody id="meal-body"></tbody>
+            </table>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="saveBtn">
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              Save meals
+            </button>
+            <button type="button" class="btn-outline" id="resetBtn">Reset day</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    const API_BASE_URL = "http://localhost:5001";
+
+    function getUser() {
+      try {
+        return JSON.parse(localStorage.getItem("user") || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function normalizeMongoId(val) {
+      if (val == null || val === "") return "";
+      if (typeof val === "object" && val !== null) {
+        if (val.$oid) return String(val.$oid);
+        if (val._id) return String(val._id);
+      }
+      return String(val).trim();
+    }
+
+    async function fetchMembersList() {
+      const res = await fetch(`${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}/members`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Could not load member list.");
+      }
+      return Array.isArray(data.members) ? data.members : [];
+    }
+
+    function formatMoney(n) {
+      return `৳${Number(n || 0).toFixed(2)}`;
+    }
+
+    function initHeaderUser() {
+      const u = getUser();
+      const name = u?.name || "Manager";
+      document.getElementById("headerUserName").textContent = name;
+      const initial = name.trim().charAt(0).toUpperCase() || "?";
+      document.getElementById("headerAvatar").textContent = initial;
+    }
+
+    function sidebarIsMobile() {
+      return mqSidebarMobile.matches;
+    }
+
+    function applySidebarPreference() {
+      if (!app || !sidebarToggle) return;
+      app.classList.remove("is-mobile-open");
+      if (sidebarIsMobile()) {
+        app.classList.remove("is-collapsed");
+        sidebarToggle.setAttribute("aria-expanded", "false");
+        return;
+      }
+      const collapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+      if (collapsed) {
+        app.classList.add("is-collapsed");
+        sidebarToggle.setAttribute("aria-expanded", "false");
+      } else {
+        app.classList.remove("is-collapsed");
+        sidebarToggle.setAttribute("aria-expanded", "true");
+      }
+    }
+
+    function wireSidebar() {
+      if (!sidebarToggle || !sidebarBackdrop) return;
+      sidebarToggle.addEventListener("click", () => {
+        if (sidebarIsMobile()) {
+          app.classList.toggle("is-mobile-open");
+          const open = app.classList.contains("is-mobile-open");
+          sidebarToggle.setAttribute("aria-expanded", String(open));
+        } else {
+          app.classList.toggle("is-collapsed");
+          const collapsed = app.classList.contains("is-collapsed");
+          localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
+          sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+        }
+      });
+      sidebarBackdrop.addEventListener("click", () => {
+        app.classList.remove("is-mobile-open");
+        sidebarToggle.setAttribute("aria-expanded", "false");
+      });
+      mqSidebarMobile.addEventListener("change", applySidebarPreference);
+      document.querySelectorAll(".sidebar a[href]").forEach((link) => {
+        if (link.id === "signOutLink") return;
+        const href = link.getAttribute("href");
+        if (!href || href === "#") return;
+        link.addEventListener("click", () => {
+          if (sidebarIsMobile()) {
+            app.classList.remove("is-mobile-open");
+            sidebarToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && app.classList.contains("is-mobile-open")) {
+          app.classList.remove("is-mobile-open");
+          sidebarToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+      applySidebarPreference();
+    }
+
+    const accessDenied = document.getElementById("accessDenied");
+    const app = document.getElementById("app");
+    const mealBody = document.getElementById("meal-body");
+    const entryDate = document.getElementById("entryDate");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statMonthMeals = document.getElementById("statMonthMeals");
+    const statMonthExpense = document.getElementById("statMonthExpense");
+    const statMealRate = document.getElementById("statMealRate");
+    const messSubtitle = document.getElementById("messSubtitle");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const SIDEBAR_COLLAPSED_KEY = "mealEntrySidebarCollapsed";
+    const mqSidebarMobile = window.matchMedia("(max-width: 900px)");
+
+    let currentUser = null;
+    let messId = null;
+    let memberMonthTotals = {};
+
+    function requireManager() {
+      currentUser = getUser();
+      messId = normalizeMongoId(currentUser?.messId);
+      if (!currentUser || !messId) {
+        window.location.href = "mymess.html";
+        return false;
+      }
+      if (currentUser.role !== "manager") {
+        accessDenied.style.display = "flex";
+        return false;
+      }
+      app.style.display = "flex";
+      initHeaderUser();
+      return true;
+    }
+
+    function updateStatCards(mess) {
+      statMonthMeals.textContent = String(Number(mess.currentMonthMeal || 0));
+      statMonthExpense.textContent = formatMoney(mess.currentMonthExpense);
+      statMealRate.textContent = formatMoney(mess.avgMealRate);
+      memberMonthTotals = mess.memberMealMonthTotals || {};
+      if (mess.messName) {
+        messSubtitle.textContent = mess.messName;
+      }
+    }
+
+    function updateMonthTotalCells() {
+      mealBody.querySelectorAll("tr[data-member-id]").forEach((row) => {
+        const mid = row.dataset.memberId;
+        const cell = row.querySelector("[data-month-total]");
+        if (cell) cell.textContent = String(memberMonthTotals[mid] ?? 0);
+      });
+    }
+
+    async function loadMessSummary() {
+      const asOf = entryDate.value || todayKey();
+      const url = `${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}?asOf=${encodeURIComponent(asOf)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Could not load mess summary.");
+      const mess = await res.json();
+      updateStatCards(mess);
+      return mess;
+    }
+
+    function renderMemberRows(members) {
+      mealBody.innerHTML = "";
+      const list = Array.isArray(members) ? members : [];
+      if (!list.length) {
+        mealBody.innerHTML = '<tr><td colspan="5" style="padding:1.25rem;color:var(--dash-muted);">No members in this mess.</td></tr>';
+        return;
+      }
+      list.forEach((m) => {
+        const id = m._id;
+        if (!id) return;
+        const row = document.createElement("tr");
+        row.dataset.memberId = id;
+        const monthCount = memberMonthTotals[id] ?? 0;
+        row.innerHTML = `
+          <td>${escapeHtml(m.name || "Unknown")}</td>
+          <td class="month-total-cell" data-month-total>${monthCount}</td>
+          <td><input type="number" min="0" max="9" step="1" data-meal="breakfast" value="0" /></td>
+          <td><input type="number" min="0" max="9" step="1" data-meal="lunch" value="0" /></td>
+          <td><input type="number" min="0" max="9" step="1" data-meal="dinner" value="0" /></td>
+        `;
+        mealBody.appendChild(row);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function loadDayIntoForm(dateKey) {
+      const url = new URL(`${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}/meal-entries/day`);
+      const requesterId = normalizeMongoId(
+        (typeof window.getMessmateUserId === "function" ? window.getMessmateUserId(currentUser) : "") ||
+          currentUser._id ||
+          currentUser.id
+      );
+      url.searchParams.set("requesterId", requesterId);
+      url.searchParams.set("dateKey", dateKey);
+      const token = localStorage.getItem("token");
+      const res = await fetch(url.toString(), {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.status === 401) {
+        window.location.href = "login.html";
+        return;
+      }
+      if (!res.ok) throw new Error("Could not load meals for this day.");
+      const data = await res.json();
+      const byMember = {};
+      (data.entries || []).forEach((e) => {
+        byMember[e.memberId] = e;
+      });
+      mealBody.querySelectorAll("tr[data-member-id]").forEach((row) => {
+        const mid = row.dataset.memberId;
+        const e = byMember[mid];
+        const b = row.querySelector('[data-meal="breakfast"]');
+        const l = row.querySelector('[data-meal="lunch"]');
+        const d = row.querySelector('[data-meal="dinner"]');
+        if (b) b.value = e ? e.breakfast : 0;
+        if (l) l.value = e ? e.lunch : 0;
+        if (d) d.value = e ? e.dinner : 0;
+      });
+    }
+
+    function todayKey() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    async function saveDay() {
+      const dateKey = entryDate.value;
+      if (!dateKey) {
+        alert("Pick a date.");
+        return;
+      }
+      const requesterId = normalizeMongoId(
+        (typeof window.getMessmateUserId === "function" ? window.getMessmateUserId(currentUser) : "") ||
+          currentUser._id ||
+          currentUser.id
+      );
+      if (!requesterId) {
+        alert("Missing user id. Log in again.");
+        return;
+      }
+      const entries = [];
+      mealBody.querySelectorAll("tr[data-member-id]").forEach((row) => {
+        const memberId = row.dataset.memberId;
+        const breakfast = Number(row.querySelector('[data-meal="breakfast"]')?.value || 0);
+        const lunch = Number(row.querySelector('[data-meal="lunch"]')?.value || 0);
+        const dinner = Number(row.querySelector('[data-meal="dinner"]')?.value || 0);
+        entries.push({ memberId, breakfast, lunch, dinner });
+      });
+      saveBtn.disabled = true;
+      const prevLabel = saveBtn.innerHTML;
+      saveBtn.textContent = "Saving...";
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}/meal-entries`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ requesterId, dateKey, entries }),
+        });
+        if (res.status === 401) {
+          window.location.href = "login.html";
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.message || "Save failed.");
+        }
+        statMonthMeals.textContent = String(Number(data.currentMonthMeal || 0));
+        statMonthExpense.textContent = formatMoney(data.currentMonthExpense);
+        statMealRate.textContent = formatMoney(data.avgMealRate);
+        const totals = data.perMemberMonthTotals || {};
+        mealBody.querySelectorAll("tr[data-member-id]").forEach((row) => {
+          const mid = row.dataset.memberId;
+          const cell = row.querySelector("[data-month-total]");
+          if (cell) cell.textContent = String(totals[mid] ?? memberMonthTotals[mid] ?? 0);
+        });
+        memberMonthTotals = { ...memberMonthTotals, ...totals };
+        alert("Saved. Monthly meal totals and meal rate updated.");
+      } catch (err) {
+        alert(err.message || "Could not save.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = prevLabel;
+      }
+    }
+
+    document.getElementById("signOutLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    });
+
+    if (typeof initMessmateShellRoleNav === "function") initMessmateShellRoleNav();
+
+    (async function init() {
+      if (!requireManager()) return;
+      if (typeof wireMessmateSidebarBrandHome === "function") wireMessmateSidebarBrandHome();
+      wireSidebar();
+      entryDate.value = todayKey();
+      try {
+        const mess = await loadMessSummary();
+        let members = Array.isArray(mess.members) ? mess.members : [];
+        if (!members.length) {
+          members = await fetchMembersList();
+        }
+        renderMemberRows(members);
+        await loadDayIntoForm(entryDate.value);
+      } catch (e) {
+        mealBody.innerHTML = `<tr><td colspan="5" style="padding:1.25rem;color:#f87171;">${escapeHtml(e.message)}</td></tr>`;
+      }
+      entryDate.addEventListener("change", async () => {
+        try {
+          await loadMessSummary();
+          updateMonthTotalCells();
+          await loadDayIntoForm(entryDate.value);
+        } catch (e) {
+          alert(e.message);
+        }
+      });
+      saveBtn.addEventListener("click", saveDay);
+      resetBtn.addEventListener("click", async () => {
+        try {
+          await loadDayIntoForm(entryDate.value);
+        } catch (e) {
+          alert(e.message);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

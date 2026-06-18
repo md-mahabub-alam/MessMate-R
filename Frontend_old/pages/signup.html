@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>signup</title>
+    <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+</head>
+<body>
+<div class="auth-card fade-in" role="region" aria-labelledby="auth-title">
+  <h2 id="auth-title">Create an account</h2>
+  <p class="lead muted">Start your free trial — no credit card required.</p>
+
+  <form class="auth-form" id="signupForm" novalidate>
+    <label for="name" class="form-note">Name</label>
+    <input id="name" class="input" name="name" type="text" placeholder="Your full name" required aria-required="true">
+
+    <label for="email" class="form-note">Email</label>
+    <input id="email" class="input" name="email" type="email" placeholder="you@example.com" required aria-required="true">
+
+    <label for="phone" class="form-note">Phone</label>
+    <input id="phone" class="input" name="phone" type="tel" placeholder="+8801XXXXXXXXX" required aria-required="true">
+
+    <label for="password" class="form-note">Password</label>
+    <input id="password" class="input" name="password" type="password" placeholder="At least 8 characters" required aria-required="true">
+
+    <button id="signup-btn" class="btn" type="submit">Sign Up</button>
+    <p class="link-row text-center muted">Already have an account? <a href="login.html">Login</a></p>
+  </form>
+</div>
+
+<script src="../pages/../js/signup.js"></script>
+</body>
+</html>

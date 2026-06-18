@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join Mess - MessMate</title>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" />
+
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      font-family: "Poppins", sans-serif;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .join-container {
+      width: 90%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 35px 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(0, 255, 183, 0.25);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #00ffb7;
+      font-weight: 600;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #b9ffed;
+      font-size: 0.95em;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      outline: none;
+      font-size: 0.95em;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      background: rgba(0, 255, 183, 0.2);
+      box-shadow: 0 0 10px rgba(0, 255, 183, 0.5);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 25px;
+      background: #00ffb7;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1em;
+      cursor: pointer;
+      color: #0b192c;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #1bffd4;
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(0, 255, 183, 0.5);
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 18px;
+      display: block;
+      color: #b9ffed;
+      font-size: 0.9em;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .back-link:hover {
+      color: #00ffb7;
+    }
+  </style>
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+</head>
+
+<body>
+
+  <div class="join-container">
+    <h2>Join a Mess</h2>
+
+    <div class="input-group">
+      <label>Mess Name</label>
+      <input type="text" placeholder="Enter mess name" id="messName" />
+    </div>
+
+    <div class="input-group">
+      <label>Mess Password</label>
+      <input type="password" placeholder="Enter mess password" id="messPassword" />
+    </div>
+
+    <div class="input-group">
+      <label>Manager Phone</label>
+      <input type="text" placeholder="Enter manager phone number" id="managerPhone" />
+    </div>
+
+    <button class="btn" id="sendRequestBtn">Send Join Request</button>
+
+    <a href="../home.html" class="back-link">← Back to Home</a>
+  </div>
+
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+   <script type="module" src="../js/joinMess.js"></script> 
+</body>
+</html>

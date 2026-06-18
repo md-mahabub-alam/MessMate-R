@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Notice - MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    body.messmate-shell-page { font-family: "Poppins", sans-serif; }
+    .wrap { max-width: 860px; margin: 0 auto; width: 100%; }
+    .notice-card {
+      background: var(--dash-surface);
+      border: 1px solid var(--dash-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+    }
+    .notice-head { margin-bottom: 14px; }
+    .notice-head h2 { margin: 0 0 6px; color: var(--dash-cyan); }
+    .notice-head p { margin: 0; color: var(--dash-muted); font-size: 0.9rem; }
+    .status {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.9rem;
+    }
+    .status.show { display: block; }
+    .status.ok { background: rgba(34,197,94,.16); border: 1px solid rgba(34,197,94,.35); color: #4ade80; }
+    .status.err { background: rgba(248,113,113,.14); border: 1px solid rgba(248,113,113,.35); color: #fca5a5; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; color: var(--dash-muted); margin-bottom: 6px; font-size: 0.85rem; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--dash-surface-2);
+      color: var(--dash-text);
+      border: 1px solid var(--dash-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      box-sizing: border-box;
+    }
+    .field textarea { min-height: 140px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--dash-cyan); border-color: var(--dash-cyan); }
+    .submit-btn {
+      width: 100%;
+      border: 1px solid var(--dash-cyan);
+      color: #0f172a;
+      background: var(--dash-cyan);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn[disabled] { opacity: 0.65; cursor: not-allowed; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Upload Notice</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+      <main class="dashboard-main">
+        <section class="wrap">
+          <div class="notice-card">
+            <div class="notice-head">
+              <h2>Create New Mess Notice</h2>
+              <p>This will appear on all members' notification pages for your mess.</p>
+            </div>
+            <div id="statusBox" class="status" role="status"></div>
+            <form id="noticeForm">
+              <div class="field">
+                <label for="noticeTitle">Notice Title</label>
+                <input id="noticeTitle" name="noticeTitle" type="text" required maxlength="240" placeholder="e.g. Monthly payment deadline" />
+              </div>
+              <div class="field">
+                <label for="noticeDetails">Notice Content</label>
+                <textarea id="noticeDetails" name="noticeDetails" required maxlength="8000" placeholder="Write complete notice details for all members."></textarea>
+              </div>
+              <div class="grid">
+                <div class="field">
+                  <label for="priority">Priority</label>
+                  <select id="priority" name="priority">
+                    <option value="normal">Normal</option>
+                    <option value="important">Important</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="expiryDate">Expiry Date (optional)</label>
+                  <input id="expiryDate" name="expiryDate" type="date" />
+                </div>
+              </div>
+              <button id="publishBtn" class="submit-btn" type="submit">Publish Notice</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+
+    (function () {
+      const API_BASE_URL = "http://localhost:5001";
+      const token = localStorage.getItem("token");
+      const statusBox = document.getElementById("statusBox");
+      const form = document.getElementById("noticeForm");
+      const publishBtn = document.getElementById("publishBtn");
+
+      function showStatus(msg, ok) {
+        statusBox.textContent = msg;
+        statusBox.className = "status show " + (ok ? "ok" : "err");
+      }
+
+      async function getCurrentUser() {
+        if (!token) return null;
+        const res = await fetch(API_BASE_URL + "/api/user/me", {
+          headers: { Authorization: "Bearer " + token },
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data?.user) localStorage.setItem("user", JSON.stringify(data.user));
+        return data?.user || null;
+      }
+
+      async function init() {
+        if (!token) {
+          showStatus("Sign in first.", false);
+          form.querySelectorAll("input, textarea, select, button").forEach((e) => (e.disabled = true));
+          return;
+        }
+
+        const user = await getCurrentUser();
+        if (!user) {
+          showStatus("Could not verify account.", false);
+          return;
+        }
+        if (user.role !== "manager") {
+          showStatus("Only manager can publish notices.", false);
+          form.querySelectorAll("input, textarea, select, button").forEach((e) => (e.disabled = true));
+          return;
+        }
+        if (!user.messId) {
+          showStatus("Join/create a mess first.", false);
+          form.querySelectorAll("input, textarea, select, button").forEach((e) => (e.disabled = true));
+          return;
+        }
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const title = document.getElementById("noticeTitle").value.trim();
+          const content = document.getElementById("noticeDetails").value.trim();
+          const priority = document.getElementById("priority").value;
+          const expiryDate = document.getElementById("expiryDate").value;
+          if (!title || !content) {
+            showStatus("Title and content are required.", false);
+            return;
+          }
+          publishBtn.disabled = true;
+          publishBtn.textContent = "Publishing...";
+          try {
+            const res = await fetch(API_BASE_URL + "/api/notice/mess/" + encodeURIComponent(user.messId), {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify({
+                title,
+                content,
+                priority,
+                expiresAt: expiryDate || null,
+              }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              showStatus(data.message || "Failed to publish notice.", false);
+              return;
+            }
+            showStatus("Notice published. Members can see it on Notifications page.", true);
+            form.reset();
+          } catch (err) {
+            showStatus("Network error while publishing notice.", false);
+          } finally {
+            publishBtn.disabled = false;
+            publishBtn.textContent = "Publish Notice";
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

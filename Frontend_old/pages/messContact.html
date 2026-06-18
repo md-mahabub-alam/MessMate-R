@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mess Details - MessBangla</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, var(--color-background-dark), var(--color-background-light));
+            color: var(--color-text-main);
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* --- Header/Navbar (Simplified for detail page) --- */
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 10px 20px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-weight: 700;
+            color: var(--color-primary);
+            font-size: 1.3em;
+            letter-spacing: 1px;
+        }
+        
+        .back-link {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .back-link:hover {
+            color: var(--color-primary);
+        }
+
+        /* --- Main Content Container --- */
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 0 20px rgba(0, 255, 183, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--color-primary);
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            border-bottom: 2px solid rgba(0, 255, 183, 0.1);
+            padding-bottom: 15px;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+        }
+        
+        /* --- Left Column: Overview and Pricing --- */
+        .overview-card, .pricing-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+        }
+        
+        .overview-card h2, .pricing-card h2, .contact-card h2 {
+            color: var(--color-text-secondary);
+            font-size: 1.4em;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 5px;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .info-list li {
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.05);
+            font-size: 0.95em;
+        }
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+        .info-list strong {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        
+        .pricing-card .price-tag {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--color-accent);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .pricing-card .available-seats {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            background: rgba(40, 255, 138, 0.2);
+            color: #28ff8a;
+            margin-top: 20px;
+        }
+
+        /* --- Right Column: Contact --- */
+        .contact-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            height: fit-content;
+        }
+        
+        .contact-info a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(0, 255, 183, 0.1);
+            border-radius: 8px;
+            color: var(--color-text-main);
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .contact-info a:hover {
+            background: rgba(0, 255, 183, 0.25);
+        }
+        
+        .contact-info i {
+            color: var(--color-primary);
+            font-size: 1.2em;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .contact-info span {
+            font-weight: 500;
+        }
+        
+        /* Specific contact colors for visual flair */
+        .contact-info .fa-phone { color: #28ff8a; }
+        .contact-info .fa-envelope { color: #f4c430; }
+        .contact-info .fa-facebook-f { color: #4267B2; }
+        .contact-info .fa-location-dot { color: #ff5757; }
+
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .contact-card {
+                margin-top: 0;
+            }
+        }
+    </style>
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <a href="../home.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Search</a>
+            <div class="logo">MessMate</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>MessBangla - Mirpur-6</h1>
+
+        <div class="content-grid">
+            
+            <div class="main-info">
+                
+                <div class="overview-card">
+                    <h2>🏠 Mess Overview</h2>
+                    <ul class="info-list">
+                        <li><span>Location</span><strong>Mirpur-6, Dhaka</strong></li>
+                        <li><span>Total Capacity</span><strong>8 Members</strong></li>
+                        <li><span>Room Type</span><strong>Shared (3 beds per room)</strong></li>
+                        <li><span>Key Facilities</span><strong>WiFi, Gas, Maid Service</strong></li>
+                        <li><span>Joining Process</span><strong>Requires Manager Approval</strong></li>
+                        <li><span>Security Deposit</span><strong>৳ 7,000 (Refundable)</strong></li>
+                    </ul>
+                </div>
+                
+                <div class="pricing-card">
+                    <h2>💰 Pricing & Cost</h2>
+                    <p class="price-tag">৳ 5000 / month (Fixed)</p>
+                    <ul class="info-list">
+                        <li><span>House Rent (Fixed)</span><strong>৳ 3500</strong></li>
+                        <li><span>Utilities (Fixed/Variable)</span><strong>৳ 1500 (avg.)</strong></li>
+                        <li><span>Current Meal Rate (Variable)</span><strong>৳ 50 per meal</strong></li>
+                        <li><span>Estimated Monthly Meal Cost</span><strong>৳ 4500 (based on 90 meals)</strong></li>
+                    </ul>
+                    <div class="available-seats">
+                        ✨ **3 Seats Available!** Apply Now.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar">
+                <div class="contact-card">
+                    <h2>📞 Contact Admin & Mess</h2>
+                    <div class="contact-info">
+                        <a href="tel:+8801792760067">
+                            <i class="fas fa-phone"></i>
+                            <span>+880 1792760067 (Admin)</span>
+                        </a>
+                        
+                        <a href="mailto:admin.messbangla@email.com">
+                            <i class="fas fa-envelope"></i>
+                            <span>admin.messbangla@email.com</span>
+                        </a>
+
+                        <a href="#" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                            <span>Admin's Facebook Profile</span>
+                        </a>
+                        
+                        <a href="https://maps.google.com/?q=Mirpur-6" target="_blank">
+                            <i class="fas fa-location-dot"></i>
+                            <span>Get Directions to Mess</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="contact-card" style="margin-top: 20px;">
+                    <h2>Join MessBangla</h2>
+                    <p style="color: #c9d1d9; font-size: 0.9em;">Ready to move in? Contact the admin directly or submit a formal joining request.</p>
+<button 
+  style="width: 100%; padding: 10px; background: var(--color-primary); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; color: var(--color-background-dark); margin-top: 10px;"
+  onclick="window.location.href='signup.html'">
+  Send Joining Request
+</button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script>
+        // Example: If this page were to be dynamic, you'd fetch data based on a query parameter.
+        // const urlParams = new URLSearchParams(window.location.search);
+        // const messName = urlParams.get('mess') || 'Unknown Mess';
+        // document.title = `Mess Details - ${messName}`;
+        // document.querySelector('h1').textContent = messName + ' - Mirpuko-5';
+    </script>
+</body>
+</html>

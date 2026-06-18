@@ -1,0 +1,542 @@
+/* Import a modern font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* CSS Variables for easy theme management */
+:root {
+    --primary-color: #22c55e; /* Green */
+    --primary-hover: #16a34a;
+    --btn-primary-blue: #007bff; /* Blue for search button */
+    --btn-primary-blue-hover: #0056b3;
+    --bg-dark-primary: #0f172a;   /* Main background */
+    --bg-dark-secondary: #1e293b; /* Card background */
+    --bg-dark-tertiary: #334155; /* Button/hover background */
+    --text-primary: #f1f5f9;      /* Light text */
+    --text-secondary: #94a3b8;   /* Gray text */
+    --border-color: #334155;
+    --tag-red: #ef4444;
+}
+
+/* Global Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+/*
+ * === MODIFICATION ===
+ * Removed 'max-width: 1200px' and 'margin: 0 auto'.
+ * Adjusted padding for a full-width layout.
+ */
+.container {
+    /* max-width: 1200px; (REMOVED) */
+    /* margin: 0 auto; (REMOVED) */
+    padding: 0 40px; /* Increased padding for full-width */
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Header & Navigation */
+header {
+    background-color: var(--bg-dark-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 20px 0;
+    position: relative; /* Added for z-index context */
+    z-index: 10;
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+nav a {
+    color: var(--text-secondary);
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+nav a:hover {
+    color: var(--text-primary);
+}
+
+nav a.active {
+    background-color: var(--primary-color);
+    color: var(--bg-dark-primary);
+    font-weight: 600;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+.btn-login {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.btn-login:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-signup {
+    background-color: var(--bg-dark-tertiary);
+    color: var(--text-primary);
+}
+
+.btn-signup:hover {
+    background-color: #475569;
+}
+
+/* Hero Section */
+.hero {
+    background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+    padding: 80px 40px;
+    border-radius: 12px;
+    text-align: center;
+    margin-top: 30px;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: var(--bg-dark-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.search-bar i {
+    padding: 0 15px;
+    color: var(--text-secondary);
+}
+
+.search-bar input {
+    flex-grow: 1;
+    padding: 15px 10px;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.search-bar input::placeholder {
+    color: var(--text-secondary);
+}
+
+.search-bar .btn {
+    border-radius: 0 6px 6px 0;
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+/* Featured Messes Section */
+.featured-messes, .discover-more {
+    padding: 40px 0;
+}
+
+.featured-messes h2, .discover-more h2 {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+}
+
+.mess-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.mess-card {
+    background-color: var(--bg-dark-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mess-card .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.mess-card h3 {
+    font-size: 1.2rem;
+    color: var(--text-primary);
+}
+
+.mess-card .price {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.mess-card p {
+    color: var(--text-secondary);
+}
+
+.mess-card p strong {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.tag-full {
+    background-color: var(--tag-red);
+    color: var(--text-primary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.btn-details {
+    background-color: var(--primary-color);
+    color: #fff;
+    text-align: center;
+    margin-top: auto; /* Pushes button to the bottom */
+    padding: 12px;
+}
+
+.btn-details:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Discover More Section */
+.filter-chips {
+    display: flex;
+    gap: 15px;
+}
+
+.chip {
+    background-color: var(--bg-dark-secondary);
+    padding: 10px 20px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.chip:hover {
+    background-color: var(--bg-dark-tertiary);
+}
+
+.chip i {
+    color: var(--primary-color);
+}
+
+/* Footer */
+footer {
+    background-color: var(--bg-dark-secondary);
+    border-top: 1px solid var(--border-color);
+    padding: 30px 0;
+    margin-top: 40px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-links {
+    display: flex;
+    gap: 20px;
+}
+
+.footer-links a {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.footer-links a:hover {
+    color: var(--text-primary);
+}
+
+.social-icons {
+    display: flex;
+    gap: 20px;
+}
+
+.social-icons a {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+}
+
+.social-icons a:hover {
+    color: var(--primary-color);
+}
+
+
+/* =================================== */
+/* NEW: Search Modal Styles */
+/* =================================== */
+
+.modal-overlay {
+    /* Hides by default, shown with JS */
+    display: none; 
+    
+    /* Full screen overlay */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* Semi-transparent background */
+    background-color: rgba(15, 23, 42, 0.7);
+    
+    /* Flex to center the modal */
+    /* display: flex; */
+    justify-content: center;
+    align-items: center;
+    
+    /* Ensure it's on top */
+    z-index: 1000;
+    
+    /* Backdrop blur for modern effect */
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+.modal-overlay.active {
+    display: flex;
+}
+
+
+.modal-content {
+    background-color: var(--bg-dark-secondary);
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 550px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    color: var(--text-primary);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.close-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Modal Body Styles */
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.property-id-search {
+    display: flex;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.property-id-search input {
+    flex-grow: 1;
+    padding: 12px 16px;
+    border: none;
+    outline: none;
+    background-color: var(--bg-dark-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.property-id-search button {
+    padding: 0 16px;
+    background-color: var(--bg-dark-tertiary);
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.property-id-search button:hover {
+    background-color: #475569;
+}
+
+.separator {
+    text-align: center;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip-btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    background-color: var(--bg-dark-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.chip-btn:hover {
+    background-color: #475569;
+    color: var(--text-primary);
+}
+
+.chip-btn.active {
+    background-color: var(--btn-primary-blue);
+    border-color: var(--btn-primary-blue);
+    color: #fff;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+.form-row .form-group {
+    flex: 1;
+}
+
+select {
+    padding: 12px 16px;
+    background-color: var(--bg-dark-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 1em;
+}
+
+select:disabled {
+    background-color: var(--bg-dark-tertiary);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+/* Modal Footer Styles */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+}
+
+.btn-cancel {
+    background-color: var(--bg-dark-tertiary);
+    color: var(--text-primary);
+}
+.btn-cancel:hover {
+    background-color: #475569;
+}
+
+.btn-search {
+    background-color: var(--btn-primary-blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-search:hover {
+    background-color: var(--btn-primary-blue-hover);
+}

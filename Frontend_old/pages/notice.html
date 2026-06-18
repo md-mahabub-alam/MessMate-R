@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications - MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    body.messmate-shell-page { font-family: "Poppins", sans-serif; }
+
+    .notice-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    h1 {
+      color: #00ffb7;
+      margin-bottom: 20px;
+    }
+    .heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .notice-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      padding: 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0b1a23;
+      background: #22d3ee;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.2);
+    }
+
+    .notification-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 255, 183, 0.2);
+      padding: 20px 25px;
+      margin: 20px auto;
+      max-width: 600px;
+      text-align: left;
+      position: relative;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+    .notification-card.unread { border: 1px solid rgba(34,211,238,0.35); }
+    .meta { color: var(--dash-muted); font-size: 0.82rem; margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .priority {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .priority.normal { background: rgba(148,163,184,.16); color: #cbd5e1; border-color: rgba(148,163,184,.35); }
+    .priority.important { background: rgba(250,204,21,.15); color: #fde047; border-color: rgba(250,204,21,.35); }
+    .priority.urgent { background: rgba(248,113,113,.15); color: #fda4af; border-color: rgba(248,113,113,.35); }
+
+    .notification-card:hover {
+      box-shadow: 0 0 25px rgba(0, 255, 183, 0.4);
+    }
+
+    .notification-card h3 {
+      margin: 0 0 5px 0;
+      font-size: 1.2em;
+      color: #00ffb7;
+    }
+
+    .notification-card p {
+      margin: 5px 0 0 0;
+      color: #f5f5f5;
+    }
+
+    .mark-read {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #00ffb7;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #0b1a23;
+    }
+
+    .mark-read:hover {
+      background: #25ffd4;
+      transform: scale(1.05);
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 10px 20px;
+      background-color: #00ffb7;
+      color: #0b1a23;
+      font-weight: 500;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      background-color: #25ffd4;
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 600px) {
+      .notification-card {
+        padding: 15px 20px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a class="active" href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Notifications</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <section class="notice-wrap">
+    <div class="heading-row">
+      <h1 style="margin:0;">Notifications</h1>
+      <span id="unreadCountBadge" class="notice-count-badge" title="Unread notices">0</span>
+    </div>
+
+    <div id="noticeList"></div>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+  </script>
+  <script>
+    (function () {
+      const API_BASE_URL = "http://localhost:5001";
+      const token = localStorage.getItem("token");
+      const list = document.getElementById("noticeList");
+      const unreadCountBadge = document.getElementById("unreadCountBadge");
+      function debugLogNotice(runId, hypothesisId, location, message, data) {
+        // #region agent log
+        fetch("http://127.0.0.1:7922/ingest/fb512ace-e4de-419b-94e2-d2d26c7b8bd6", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "ea428b" }, body: JSON.stringify({ sessionId: "ea428b", runId, hypothesisId, location, message, data, timestamp: Date.now() }) }).catch(() => {});
+        // #endregion
+      }
+
+      window.addEventListener("error", (ev) => {
+        debugLogNotice("run-1", "H4", "notice.html:window-error", "Unhandled window error on notice page", {
+          message: String(ev?.message || ""),
+          filename: String(ev?.filename || ""),
+        });
+      });
+      window.addEventListener("unhandledrejection", (ev) => {
+        debugLogNotice("run-1", "H4", "notice.html:unhandledrejection", "Unhandled rejection on notice page", {
+          reason: String(ev?.reason?.message || ev?.reason || ""),
+        });
+      });
+
+      function setUnreadCount(count) {
+        if (!unreadCountBadge) return;
+        unreadCountBadge.textContent = String(count);
+        unreadCountBadge.style.opacity = count > 0 ? "1" : "0.55";
+      }
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function prettyDate(v) {
+        if (!v) return "";
+        const d = new Date(v);
+        return Number.isNaN(d.getTime()) ? "" : d.toLocaleString();
+      }
+
+      function cardHtml(n) {
+        const isUnread = !n.isRead;
+        const priority = ["normal", "important", "urgent"].includes(n.priority) ? n.priority : "normal";
+        return `
+          <article class="notification-card ${isUnread ? "unread" : ""}" data-id="${esc(n._id)}">
+            <h3>${esc(n.title)}</h3>
+            <p>${esc(n.content)}</p>
+            <div class="meta">
+              <span class="priority ${priority}">${esc(priority.toUpperCase())}</span>
+              <span>Posted: ${esc(prettyDate(n.createdAt))}</span>
+              <span>By: ${esc(n.createdByName || "Manager")}</span>
+              ${n.expiresAt ? `<span>Expires: ${esc(prettyDate(n.expiresAt))}</span>` : ""}
+            </div>
+            ${
+              isUnread
+                ? '<button class="mark-read" type="button">Mark as Read</button>'
+                : '<button class="mark-read" type="button" disabled>Read</button>'
+            }
+          </article>`;
+      }
+
+      function bindReadButtons() {
+        list.querySelectorAll(".notification-card .mark-read").forEach((btn) => {
+          if (btn.disabled) return;
+          btn.addEventListener("click", async () => {
+            const card = btn.closest(".notification-card");
+            const noticeId = card?.getAttribute("data-id");
+            if (!noticeId) return;
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+            try {
+              const res = await fetch(API_BASE_URL + "/api/notice/" + encodeURIComponent(noticeId) + "/read", {
+                method: "PATCH",
+                headers: { Authorization: "Bearer " + token },
+              });
+              if (!res.ok) throw new Error("failed");
+              card.classList.remove("unread");
+              btn.textContent = "Read";
+              const remainingUnread = list.querySelectorAll(".notification-card.unread").length;
+              setUnreadCount(remainingUnread);
+            } catch (e) {
+              btn.disabled = false;
+              btn.textContent = "Mark as Read";
+            }
+          });
+        });
+      }
+
+      async function init() {
+        debugLogNotice("run-1", "H2-H5", "notice.html:init-start", "Notice page init started", {
+          path: window.location.pathname,
+          hasToken: Boolean(token),
+          listFound: Boolean(list),
+        });
+        if (!token) {
+          list.innerHTML = '<div class="notification-card"><p>Please sign in first.</p></div>';
+          debugLogNotice("run-1", "H2", "notice.html:init-no-token", "Notice init ended due to missing token", {});
+          return;
+        }
+        try {
+          const meRes = await fetch(API_BASE_URL + "/api/user/me", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          debugLogNotice("run-1", "H2", "notice.html:user-me-response", "Fetched /api/user/me from notice page", {
+            ok: meRes.ok,
+            status: meRes.status,
+          });
+          const me = meRes.ok ? (await meRes.json()).user : null;
+          if (!me?.messId) {
+            list.innerHTML = '<div class="notification-card"><p>You are not in a mess yet.</p></div>';
+            debugLogNotice("run-1", "H2", "notice.html:init-no-mess", "Notice init ended due to missing messId", {
+              hasMe: Boolean(me),
+            });
+            return;
+          }
+          localStorage.setItem("user", JSON.stringify(me));
+
+          const res = await fetch(API_BASE_URL + "/api/notice/mess/" + encodeURIComponent(me.messId), {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const data = res.ok ? await res.json() : {};
+          const notices = Array.isArray(data.notices) ? data.notices : [];
+          debugLogNotice("run-1", "H5", "notice.html:notice-fetch-response", "Fetched notices for notice page", {
+            ok: res.ok,
+            status: res.status,
+            noticesCount: notices.length,
+          });
+          setUnreadCount(notices.filter((n) => !n.isRead).length);
+          if (!notices.length) {
+            list.innerHTML = '<div class="notification-card"><p>No notices yet.</p></div>';
+            return;
+          }
+          list.innerHTML = notices.map(cardHtml).join("");
+          bindReadButtons();
+          debugLogNotice("run-1", "H3-H5", "notice.html:render-complete", "Notice page render completed", {
+            cardsRendered: list.querySelectorAll(".notification-card").length,
+          });
+        } catch (err) {
+          list.innerHTML = '<div class="notification-card"><p>Could not load notifications.</p></div>';
+          debugLogNotice("run-1", "H2-H4-H5", "notice.html:init-catch", "Notice init failed in catch block", {
+            error: String(err?.message || err || ""),
+          });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

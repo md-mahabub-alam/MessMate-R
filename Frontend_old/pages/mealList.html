@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Current Month Meal</title>
+<style>
+  body {
+    background-color: #0b0c10;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .main-container {
+    width: 90%;
+    max-width: 900px;
+  }
+
+  /* ===== Profile Info Section ===== */
+  .profile-section {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .profile-pic {
+    width: 80px;
+    height: 80px;
+    background-color: #45a29e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #0b0c10;
+    font-weight: bold;
+    margin: 0 auto 0.6rem;
+  }
+
+  .profile-name {
+    font-size: 1.2rem;
+    color: #66fcf1;
+    margin-bottom: 0.4rem;
+  }
+
+  .profile-info {
+    color: #c5c6c7;
+    font-size: 0.9rem;
+  }
+
+  .profile-info p {
+    margin: 0.2rem 0;
+  }
+
+  /* ===== Header & Month ===== */
+  h2 {
+    color: #66fcf1;
+    text-align: left;
+    margin-bottom: 0.3rem;
+  }
+
+  #yearDisplay {
+    color: #45a29e;
+    font-size: 0.95rem;
+    margin-bottom: 0.6rem;
+  }
+
+  select {
+    background: #1f2833;
+    color: #66fcf1;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    outline: none;
+    margin-bottom: 1rem;
+    cursor: pointer;
+  }
+
+  /* ===== Table ===== */
+  .table-container {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #1f2833;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.1);
+  }
+
+  th, td {
+    border: 1px solid #0b0c10;
+    padding: 0.6rem;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  th {
+    background-color: #0b0c10;
+    color: #66fcf1;
+  }
+
+  td {
+    color: #45a29e;
+  }
+
+  .back-btn {
+    margin-top: 1rem;
+    background-color: #45a29e;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #0b0c10;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+  }
+
+  .back-btn:hover {
+    background-color: #66fcf1;
+  }
+</style>
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+</head>
+<body>
+<div class="main-container glass-card">
+
+  <!-- Profile Section -->
+  <div class="profile-section">
+    <div class="profile-pic">A</div>
+    <div class="profile-name">Adilluzzaman Adil</div>
+    <div class="profile-info">
+      <p>Total Deposited: ৳ 4000</p>
+      <p>Total Meal: 75</p>
+      <p>Current Cost: ৳ 3750</p>
+    </div>
+  </div>
+
+  <!-- Header & Month Selector -->
+  <h2>Current Month Meal</h2>
+  <div id="yearDisplay">Year: 2025</div>
+  <select id="monthSelect">
+    <option value="0">January</option>
+    <option value="1">February</option>
+    <option value="2">March</option>
+    <option value="3">April</option>
+    <option value="4">May</option>
+    <option value="5">June</option>
+    <option value="6">July</option>
+    <option value="7">August</option>
+    <option value="8">September</option>
+    <option value="9">October</option>
+    <option value="10">November</option>
+    <option value="11">December</option>
+  </select>
+
+  <!-- Table -->
+  <div class="table-container">
+    <table id="mealTable" class="glass-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Morning Meal</th>
+          <th>Noon Meal</th>
+          <th>Dinner Meal</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <button class="back-btn" onclick="window.history.back()">⬅ Back</button>
+</div>
+
+<script>
+const monthSelect = document.getElementById('monthSelect');
+const mealTableBody = document.querySelector('#mealTable tbody');
+const yearDisplay = document.getElementById('yearDisplay');
+
+const currentYear = new Date().getFullYear();
+yearDisplay.textContent = `Year: ${currentYear}`;
+
+function getDaysInMonth(month, year) {
+  if (month === 1) return 29; // February fixed at 29
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function generateTable(month, year = currentYear) {
+  mealTableBody.innerHTML = ''; // Clear old rows
+  const daysInMonth = getDaysInMonth(month, year);
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const row = document.createElement('tr');
+
+    const dateCell = document.createElement('td');
+    dateCell.textContent = day;
+
+    const morningCell = document.createElement('td');
+    morningCell.textContent = '0';
+
+    const noonCell = document.createElement('td');
+    noonCell.textContent = '0';
+
+    const dinnerCell = document.createElement('td');
+    dinnerCell.textContent = '0';
+
+    row.append(dateCell, morningCell, noonCell, dinnerCell);
+    mealTableBody.appendChild(row);
+  }
+}
+
+// Initialize with current month
+const currentMonth = new Date().getMonth();
+monthSelect.value = currentMonth;
+generateTable(currentMonth);
+
+// Update table when month changes
+monthSelect.addEventListener('change', () => {
+  const selectedMonth = parseInt(monthSelect.value);
+  generateTable(selectedMonth);
+});
+</script>
+</body>
+</html>

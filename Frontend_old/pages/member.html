@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Members - MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    * { box-sizing: border-box; }
+
+    .member-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .member-card {
+      background: var(--dash-surface);
+      border-radius: 20px;
+      border: 1px solid var(--dash-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      padding: 24px 28px;
+    }
+
+    .member-card h1 {
+      color: var(--dash-cyan);
+      margin: 0 0 20px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    th {
+      color: var(--dash-muted);
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    td {
+      color: var(--dash-text);
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 4000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      font-weight: 600;
+      color: #0a192f;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.2s ease;
+      background: var(--dash-cyan);
+    }
+
+    .toast.error {
+      background: #ff8c8c;
+    }
+
+    @media (max-width: 600px) {
+      .member-card { padding: 20px; }
+      .member-card h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a class="active" href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Members</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <div class="member-wrap">
+          <div class="member-card glass-card">
+            <h1>Members list</h1>
+            <table class="glass-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody">
+                <tr>
+                  <td colspan="3">Loading members...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+  </script>
+  <script>
+    const API_BASE_URL = "http://localhost:5001";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setMessageRow(message) {
+      const tbody = document.getElementById("membersTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="3">${escapeHtml(message)}</td></tr>`;
+    }
+
+    function showToast(message, type = "success") {
+      let container = document.getElementById("toastContainer");
+      if (!container) {
+        container = document.createElement("div");
+        container.id = "toastContainer";
+        container.className = "toast-container";
+        document.body.appendChild(container);
+      }
+
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.style.opacity = "1";
+        toast.style.transform = "translateY(0)";
+      });
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 220);
+      }, 2200);
+    }
+
+    function renderMembers(rows) {
+      const tbody = document.getElementById("membersTableBody");
+      if (!tbody) return;
+
+      if (!rows.length) {
+        setMessageRow("No joined members found.");
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (member) => `
+            <tr>
+              <td>${escapeHtml(member.name || "Unknown")}</td>
+              <td>${escapeHtml(member.phone || member.email || "N/A")}</td>
+              <td>${escapeHtml(member.roleLabel || "Member")}</td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
+    async function loadMembers() {
+      try {
+        const token = localStorage.getItem("token");
+        let user = null;
+
+        try {
+          user = JSON.parse(localStorage.getItem("user") || "null");
+        } catch (error) {
+          user = null;
+        }
+
+        if (token) {
+          try {
+            const profileResponse = await fetch(`${API_BASE_URL}/api/user/me`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (profileResponse.ok) {
+              const profilePayload = await profileResponse.json();
+              if (profilePayload?.user) {
+                user = profilePayload.user;
+                localStorage.setItem("user", JSON.stringify(profilePayload.user));
+              }
+            }
+          } catch (error) {
+            console.error("Failed to refresh user profile:", error);
+          }
+        }
+
+        if (!user || !user.messId) {
+          setMessageRow("You have not joined a mess yet.");
+          showToast("You are not currently in a mess.", "error");
+          return;
+        }
+
+        const response = await fetch(`${API_BASE_URL}/api/mess/${encodeURIComponent(user.messId)}/members`);
+        if (!response.ok) {
+          throw new Error("Failed to load members");
+        }
+
+        const payload = await response.json();
+        const members = Array.isArray(payload?.members) ? payload.members : [];
+        const normalizedMembers = members
+          .filter((member) => member?._id || member?.name)
+          .map((member) => ({
+          id: member?._id || member?.id || "",
+          name: member?.name || "Unknown",
+          phone: member?.phone || "",
+          email: member?.email || "",
+          roleLabel: member?.role === "manager" ? "Manager" : "Member",
+        }));
+
+        const seen = new Set();
+        const mergedRows = normalizedMembers.filter((item) => {
+          const key = item.id || item.name;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        renderMembers(mergedRows);
+      } catch (error) {
+        console.error("Member list load failed:", error);
+        setMessageRow("Unable to load members right now.");
+        showToast("Unable to load members right now.", "error");
+      }
+    }
+
+    window.addEventListener("load", loadMembers);
+  </script>
+</body>
+</html>

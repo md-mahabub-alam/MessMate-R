@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense | MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    .expense-page-inner * {
+      font-family: "Poppins", sans-serif;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      backdrop-filter: blur(8px);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(112, 162, 255, 0.3);
+    }
+
+    .card h2 {
+      color: var(--accent);
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .expense-page-inner input[type="text"],
+    .expense-page-inner input[type="number"],
+    .expense-page-inner input[type="date"] {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      min-height: 52px;
+      padding: 14px 18px;
+      font-size: 1.0625rem;
+      line-height: 1.35;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 0 8px rgba(142, 248, 255, 0.12);
+      transition: 0.3s;
+    }
+
+    .expense-page-inner input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(142, 248, 255, 0.22);
+    }
+
+    .expense-page-inner input[type="date"] {
+      color-scheme: dark;
+      padding-right: 18px;
+      min-height: 52px;
+    }
+
+    .expense-page-inner input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: none;
+      opacity: 1;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      border-radius: 6px;
+      padding: 4px;
+      box-shadow: 0 0 0 1px rgba(122, 166, 255, 0.55), 0 6px 12px rgba(122, 166, 255, 0.35);
+    }
+
+    .expense-page-inner input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 0 1px rgba(142, 248, 255, 0.9), 0 8px 15px rgba(122, 166, 255, 0.45);
+    }
+
+    .expense-page-inner button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+      box-shadow: 0 8px 20px rgba(122, 166, 255, 0.4);
+    }
+
+    .expense-page-inner button:hover {
+      filter: brightness(1.06);
+      transform: scale(1.05);
+    }
+
+    .expense-page-inner table {
+      margin-top: 15px;
+    }
+
+    .custom-expense-box {
+      margin: 15px 0;
+      padding: 15px;
+      border: 1px dashed var(--field-border);
+      border-radius: 10px;
+      background: rgba(122, 166, 255, 0.12);
+    }
+
+    .custom-expense-box h3 {
+      color: var(--text-main);
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .custom-expense-box p {
+      margin-bottom: 10px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+
+    .quick-entry-note {
+      margin-top: -6px;
+      margin-bottom: 12px;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+    }
+
+    .quick-item-wrap {
+      margin-bottom: 12px;
+    }
+
+    .quick-item-wrap span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .quick-item-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-item-btn {
+      background: rgba(122, 166, 255, 0.2);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      box-shadow: none;
+    }
+
+    .quick-item-btn:hover {
+      background: rgba(142, 248, 255, 0.25);
+      transform: none;
+    }
+
+    .expense-footer {
+      text-align: center;
+      background: rgba(122, 166, 255, 0.12);
+      color: var(--text-soft);
+      padding: 15px;
+      margin-top: 0.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">Expense Dashboard</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main expense-page-inner">
+        <div class="container">
+          <div class="card glass-card">
+            <h2>🏠 Monthly Expenses</h2>
+            <form>
+              <label for="electricity">Electricity Bill (৳)</label>
+              <input type="number" id="electricity" placeholder="Enter amount">
+
+              <label for="gas">Gas Bill (৳)</label>
+              <input type="number" id="gas" placeholder="Enter amount">
+
+              <label for="rent">Rent (৳)</label>
+              <input type="number" id="rent" placeholder="Enter amount">
+
+              <label for="water">Water Bill (৳)</label>
+              <input type="number" id="water" placeholder="Enter amount">
+
+              <div class="custom-expense-box">
+                <h3>Customize Monthly Expense</h3>
+                <p>Add any extra monthly cost here (e.g., Internet, Cleaner, Maintenance).</p>
+
+                <label for="customExpenseName">Expense Name</label>
+                <input type="text" id="customExpenseName" placeholder="e.g., Internet Bill">
+
+                <label for="customExpenseAmount">Amount (৳)</label>
+                <input type="number" id="customExpenseAmount" placeholder="Enter amount">
+
+                <button type="button" onclick="addCustomExpense()">Add Custom Item</button>
+                <table id="customExpenseTable" class="glass-table">
+                  <thead>
+                    <tr>
+                      <th>Expense</th>
+                      <th>Amount (৳)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <button type="button" onclick="addExpense()">Add Monthly Expense</button>
+            </form>
+          </div>
+
+          <div class="card glass-card">
+            <h2>🛒 Daily Bazar Expenses</h2>
+            <form id="bazarForm">
+              <p class="quick-entry-note">Fast entry: choose a quick item, enter cost, then press Enter.</p>
+
+              <div class="quick-item-wrap">
+                <span>Quick Items</span>
+                <div class="quick-item-list">
+                  <button type="button" class="quick-item-btn" onclick="setQuickBazarItem('Rice')">Rice</button>
+                  <button type="button" class="quick-item-btn" onclick="setQuickBazarItem('Vegetables')">Vegetables</button>
+                  <button type="button" class="quick-item-btn" onclick="setQuickBazarItem('Fish')">Fish</button>
+                  <button type="button" class="quick-item-btn" onclick="setQuickBazarItem('Chicken')">Chicken</button>
+                  <button type="button" class="quick-item-btn" onclick="setQuickBazarItem('Oil')">Oil</button>
+                </div>
+              </div>
+
+              <label for="bazarItem">Item</label>
+              <input type="text" id="bazarItem" placeholder="e.g., Vegetables, Rice, Oil" required>
+
+              <label for="bazarCost">Cost (৳)</label>
+              <input type="number" id="bazarCost" placeholder="Enter cost" min="0" step="1" required>
+
+              <label for="bazarDate">Date</label>
+              <input type="date" id="bazarDate" required>
+
+              <button type="submit" id="addBazarBtn">Add Bazar Item</button>
+            </form>
+
+            <table id="bazarTable" class="glass-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Item</th>
+                  <th>Cost (৳)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <footer class="expense-footer">
+          <p>© 2026 MessMate | Expense Dashboard</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+  </script>
+  <script>
+    const API_BASE_URL = "http://localhost:5001";
+    const customMonthlyExpenses = [];
+
+    function getMessIdFromStorage() {
+      try {
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        return user?.messId || null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    async function pushExpenseEntry(payload) {
+      const messId = getMessIdFromStorage();
+      const token = localStorage.getItem("token");
+      if (!messId) {
+        throw new Error("No mess selected for this user.");
+      }
+      if (!token) {
+        window.location.href = "login.html";
+        throw new Error("Session expired. Please log in again.");
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/mess/${encodeURIComponent(messId)}/monthly-totals`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.status === 401) {
+        window.location.href = "login.html";
+        throw new Error("Session expired. Please log in again.");
+      }
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to update monthly expense.");
+      }
+    }
+
+    async function addBazar() {
+      const itemInput = document.getElementById("bazarItem");
+      const costInput = document.getElementById("bazarCost");
+      const dateInput = document.getElementById("bazarDate");
+      const addBazarBtn = document.getElementById("addBazarBtn");
+
+      const item = itemInput.value.trim();
+      const cost = Number(costInput.value || 0);
+      const date = dateInput.value;
+      if (!item || !cost || !date) {
+        alert("⚠️ Please fill all fields!");
+        return;
+      }
+
+      if (cost < 0) {
+        alert("⚠️ Cost cannot be negative!");
+        return;
+      }
+
+      addBazarBtn.disabled = true;
+      addBazarBtn.textContent = "Adding...";
+
+      const table = document.getElementById("bazarTable").querySelector("tbody");
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${date}</td><td>${item}</td><td>৳${cost}</td>`;
+      table.appendChild(row);
+
+      try {
+        await pushExpenseEntry({
+          expenseDelta: cost,
+          mealDelta: 0,
+          expenseType: "daily_expense",
+          dailyExpense: {
+            item,
+            amount: cost,
+            date
+          }
+        });
+        alert("✅ Bazar expense added and monthly total updated!");
+        itemInput.value = "";
+        costInput.value = "";
+        itemInput.focus();
+      } catch (error) {
+        alert(`❌ ${error.message}`);
+        table.removeChild(row);
+      } finally {
+        addBazarBtn.disabled = false;
+        addBazarBtn.textContent = "Add Bazar Item";
+      }
+    }
+
+    function setQuickBazarItem(itemName) {
+      document.getElementById("bazarItem").value = itemName;
+      document.getElementById("bazarCost").focus();
+    }
+
+    function addCustomExpense() {
+      const nameInput = document.getElementById("customExpenseName");
+      const amountInput = document.getElementById("customExpenseAmount");
+      const name = nameInput.value.trim();
+      const amount = Number(amountInput.value || 0);
+
+      if (!name || !amount) {
+        alert("⚠️ Enter both custom expense name and amount.");
+        return;
+      }
+
+      if (amount < 0) {
+        alert("⚠️ Custom expense cannot be negative!");
+        return;
+      }
+
+      customMonthlyExpenses.push({ name, amount });
+
+      const tbody = document.getElementById("customExpenseTable").querySelector("tbody");
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${name}</td><td>৳${amount}</td>`;
+      tbody.appendChild(row);
+
+      nameInput.value = "";
+      amountInput.value = "";
+    }
+
+    async function addExpense() {
+      const electricity = Number(document.getElementById("electricity").value || 0);
+      const gas = Number(document.getElementById("gas").value || 0);
+      const rent = Number(document.getElementById("rent").value || 0);
+      const water = Number(document.getElementById("water").value || 0);
+      const utilityItems = [];
+
+      if (electricity > 0) utilityItems.push({ name: "Electricity Bill", amount: electricity });
+      if (gas > 0) utilityItems.push({ name: "Gas Bill", amount: gas });
+      if (rent > 0) utilityItems.push({ name: "Rent", amount: rent });
+      if (water > 0) utilityItems.push({ name: "Water Bill", amount: water });
+      customMonthlyExpenses.forEach((entry) => {
+        if (entry.amount > 0) utilityItems.push({ name: entry.name, amount: entry.amount });
+      });
+      const total = utilityItems.reduce((sum, expense) => sum + expense.amount, 0);
+
+      if ([electricity, gas, rent, water].some((value) => value < 0)) {
+        alert("⚠️ Expense values cannot be negative!");
+        return;
+      }
+
+      if (total <= 0) {
+        alert("⚠️ Enter at least one monthly expense amount.");
+        return;
+      }
+
+      try {
+        await pushExpenseEntry({
+          expenseDelta: total,
+          mealDelta: 0,
+          expenseType: "monthly_utility",
+          monthlyUtilities: utilityItems
+        });
+        alert("✅ Monthly expense added and total updated!");
+        customMonthlyExpenses.length = 0;
+        document.getElementById("customExpenseTable").querySelector("tbody").innerHTML = "";
+      } catch (error) {
+        alert(`❌ ${error.message}`);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const bazarDateInput = document.getElementById("bazarDate");
+      bazarDateInput.value = new Date().toISOString().split("T")[0];
+      bazarDateInput.setAttribute("readonly", "readonly");
+
+      const openCalendarPicker = () => {
+        if (typeof bazarDateInput.showPicker === "function") {
+          bazarDateInput.showPicker();
+        }
+      };
+      bazarDateInput.addEventListener("click", openCalendarPicker);
+      bazarDateInput.addEventListener("focus", openCalendarPicker);
+
+      const bazarForm = document.getElementById("bazarForm");
+      bazarForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        addBazar();
+      });
+    });
+  </script>
+</body>
+</html>

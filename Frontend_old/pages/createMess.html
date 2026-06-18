@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Mess - MessMate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base Styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-light);
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            background-color: var(--color-bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--color-primary);
+            margin-bottom: 25px;
+        }
+
+        /* Form Controls */
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            background: #233556; /* Slightly lighter background for contrast */
+            color: var(--color-text-light);
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--color-primary);
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .primary-btn {
+            background: var(--color-primary);
+            color: var(--color-bg-dark);
+            margin-top: 15px;
+        }
+        .primary-btn:hover {
+            background: #00e6a3;
+        }
+
+        .location-btn {
+            background: var(--color-btn-location);
+            color: var(--color-text-light);
+            text-align: left;
+            padding-left: 15px;
+            margin-top: 15px;
+            /* Placeholder styling */
+            opacity: 0.7; 
+        }
+
+        .location-btn.selected {
+            background: #4a6fa5;
+            opacity: 1;
+            font-weight: 400;
+        }
+        .location-btn:hover {
+            opacity: 0.9;
+        }
+
+
+        .cancel-btn {
+            background: var(--color-btn-cancel);
+            color: var(--color-text-light);
+        }
+        .cancel-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Modal Styling */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background-color: var(--color-bg-card);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            transform: translateY(-50px);
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--color-primary);
+            text-align: center;
+        }
+        .modal-content p {
+            font-size: 0.9em;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+    </style>
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+      #map {
+          height: 220px;
+          width: 100%;
+          border-radius: var(--border-radius, 8px);
+          margin: 15px 0;
+          border: 2px solid #233556;
+          display: none;
+      }
+      .modal-content-wide {
+          max-width: 450px !important;
+      }
+  </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Create a New Mess</h2>
+
+    <form id="createMessForm">
+        <input id="messName" type="text" placeholder="Mess Name" required>
+        <input id="messPassword" type="password" placeholder="Mess Password" required>
+        <input id="totalSeats" type="number" placeholder="Total Seats" min="1" required>
+        
+        <button id="locationButton" type="button" class="location-btn" data-placeholder="Select Location (Division, District, Area)">
+            Select Location (Division, District, Area)
+        </button>
+        
+        <input id="location" type="hidden" required>
+        <input id="latitude" type="hidden">
+        <input id="longitude" type="hidden">
+
+        <button type="submit" class="primary-btn">Create Mess</button>
+    </form>
+</div>
+
+<div id="locationModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content modal-content-wide">
+        <h3 id="modalTitle">Select Mess Location</h3>
+        
+        <select id="divisionSelect">
+            <option value="" disabled selected>Select Division</option>
+        </select>
+
+        <select id="districtSelect" disabled>
+            <option value="" disabled selected>Select District</option>
+        </select>
+
+        <select id="thanaSelect" disabled>
+            <option value="" disabled selected>Select Area / Thana</option>
+        </select>
+
+        <div id="map"></div>
+        <div id="coordDisplay" style="font-size: 0.85rem; text-align: center; margin-bottom: 15px; color: #00e6a3; display: none;">
+            Coordinates: <span id="latText">-</span>, <span id="lonText">-</span>
+        </div>
+        
+        <button id="confirmLocationBtn" class="primary-btn">Confirm Location</button>
+        <button id="cancelLocationBtn" class="cancel-btn">Cancel</button>
+    </div>
+</div>
+
+<script>
+    // --- Mock Location Data (Division -> District -> Thana/Area) ---
+    // Added other divisions but kept them disabled in JS for now to match current requirement
+    const LOCATION_DATA = {
+        "Dhaka": {
+            "Dhaka": ["Gulshan", "Badda", "Mirpur", "Motijheel", "Tejgaon"],
+            "Gazipur": ["Tongi", "Sreepur", "Kaliakair"],
+            "Narayanganj": ["Siddhirganj", "Bandar", "Rupganj"],
+        },
+        "Chittagong": { /* Add data here if needed later */ },
+        "Khulna": { /* Add data here if needed later */ }
+    };
+    
+    // Default initial selections (useful if you expand to multi-division)
+    const DEFAULT_DIVISION = "Dhaka"; 
+
+    // --- DOM Elements ---
+    const createMessForm = document.getElementById('createMessForm');
+    const locationButton = document.getElementById('locationButton');
+    const locationInput = document.getElementById('location');
+    const modal = document.getElementById('locationModal');
+    
+    // New and updated selectors
+    const divisionSelect = document.getElementById('divisionSelect');
+    const districtSelect = document.getElementById('districtSelect');
+    const thanaSelect = document.getElementById('thanaSelect');
+    
+    const confirmLocationBtn = document.getElementById('confirmLocationBtn');
+    const cancelLocationBtn = document.getElementById('cancelLocationBtn');
+
+    // --- Utility and State ---
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    const managerId = user?._id || user?.id || null;
+    if (!user || !managerId) {
+        console.error("User not logged in or managerId is missing.");
+    }
+
+    // --- Location Modal Logic ---
+    
+    function openLocationModal() {
+        modal.classList.add('active');
+        populateDivisions();
+    }
+
+    function closeLocationModal() {
+        modal.classList.remove('active');
+    }
+
+    function resetLocationSelectors() {
+        districtSelect.innerHTML = '<option value="" disabled selected>Select District</option>';
+        thanaSelect.innerHTML = '<option value="" disabled selected>Select Area / Thana</option>';
+        districtSelect.disabled = true;
+        thanaSelect.disabled = true;
+    }
+    
+    function populateDivisions() {
+        divisionSelect.innerHTML = '<option value="" disabled selected>Select Division</option>';
+        resetLocationSelectors();
+
+        const divisions = Object.keys(LOCATION_DATA);
+        divisions.forEach(division => {
+            const option = new Option(division, division);
+            divisionSelect.appendChild(option);
+        });
+
+        // Auto-select Dhaka as default (since your mock data only has Dhaka)
+        divisionSelect.value = DEFAULT_DIVISION;
+        divisionSelect.dispatchEvent(new Event('change')); // Trigger change event to populate districts
+    }
+
+    function handleDivisionChange() {
+        resetLocationSelectors();
+
+        const selectedDivision = divisionSelect.value;
+        if (selectedDivision) {
+            const districts = Object.keys(LOCATION_DATA[selectedDivision] || {});
+            
+            districts.forEach(district => {
+                const option = new Option(district, district);
+                districtSelect.appendChild(option);
+            });
+            districtSelect.disabled = false;
+        }
+    }
+
+    let map = null;
+    let marker = null;
+    let selectedLat = 23.8103; // Default Dhaka center
+    let selectedLon = 90.4125;
+
+    function initMap() {
+        const mapDiv = document.getElementById('map');
+        const coordDiv = document.getElementById('coordDisplay');
+        if (!mapDiv || !coordDiv) return;
+
+        mapDiv.style.display = 'block';
+        coordDiv.style.display = 'block';
+
+        if (map) {
+            // Already initialized, refresh its size
+            setTimeout(() => {
+                map.invalidateSize();
+            }, 100);
+            return;
+        }
+
+        map = L.map('map').setView([selectedLat, selectedLon], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        marker = L.marker([selectedLat, selectedLon], { draggable: true }).addTo(map);
+
+        function updateCoordsText(lat, lon) {
+            selectedLat = lat;
+            selectedLon = lon;
+            document.getElementById('latText').textContent = lat.toFixed(6);
+            document.getElementById('lonText').textContent = lon.toFixed(6);
+        }
+
+        marker.on('dragend', function(e) {
+            const pos = marker.getLatLng();
+            updateCoordsText(pos.lat, pos.lng);
+        });
+
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordsText(e.latlng.lat, e.latlng.lng);
+        });
+
+        updateCoordsText(selectedLat, selectedLon);
+    }
+
+    function handleDistrictChange() {
+        thanaSelect.innerHTML = '<option value="" disabled selected>Select Area / Thana</option>';
+        thanaSelect.disabled = true;
+
+        const selectedDivision = divisionSelect.value;
+        const selectedDistrict = districtSelect.value;
+        
+        if (selectedDivision && selectedDistrict) {
+            const thanas = LOCATION_DATA[selectedDivision][selectedDistrict] || [];
+            thanas.forEach(thana => {
+                const option = new Option(thana, thana);
+                thanaSelect.appendChild(option);
+            });
+            thanaSelect.disabled = false;
+        }
+    }
+
+    async function handleThanaChange() {
+        const thana = thanaSelect.value;
+        const district = districtSelect.value;
+        const division = divisionSelect.value;
+
+        if (thana) {
+            initMap();
+            // Geocode using OSM Nominatim
+            const query = `${thana}, ${district}, ${division}, Bangladesh`;
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat);
+                    const lon = parseFloat(data[0].lon);
+                    selectedLat = lat;
+                    selectedLon = lon;
+                    if (map && marker) {
+                        map.setView([lat, lon], 14);
+                        marker.setLatLng([lat, lon]);
+                    }
+                    document.getElementById('latText').textContent = lat.toFixed(6);
+                    document.getElementById('lonText').textContent = lon.toFixed(6);
+                }
+            } catch (err) {
+                console.error("Geocoding failed:", err);
+            }
+        }
+    }
+    
+    function confirmLocation() {
+        const division = divisionSelect.value;
+        const district = districtSelect.value;
+        const thana = thanaSelect.value;
+
+        if (division && district && thana) {
+            const finalLocation = `${thana}, ${district}, ${division}`;
+            
+            // 1. Update the hidden inputs value for API submission
+            locationInput.value = finalLocation; 
+            document.getElementById('latitude').value = selectedLat;
+            document.getElementById('longitude').value = selectedLon;
+            
+            // 2. Update the button text and style for UX
+            locationButton.textContent = `${finalLocation} (Pinpointed)`; 
+            locationButton.classList.add('selected');
+            
+            closeLocationModal();
+        } else {
+            alert("Please select the Division, District, and Area/Thana.");
+        }
+    }
+
+    // --- API Submission Logic (Remains the same as before) ---
+
+    async function createMess(event) {
+        event.preventDefault();
+
+        const data = {
+            messName: document.getElementById('messName').value,
+            messPassword: document.getElementById('messPassword').value,
+            totalSeats: document.getElementById('totalSeats').value,
+            location: locationInput.value, 
+            managerId,
+            latitude: document.getElementById('latitude').value,
+            longitude: document.getElementById('longitude').value
+        };
+
+        if (!managerId) {
+            alert("Please login first.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!data.messName || !data.messPassword || !data.totalSeats || !data.location) {
+            alert("Please fill out all fields, including selecting a location.");
+            return;
+        }
+
+        try {
+            const res = await fetch("http://localhost:5001/api/mess/create", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            });
+
+            if (!res.ok) {
+                const errorResult = await res.json();
+                throw new Error(errorResult.message || `Server responded with status: ${res.status}`);
+            }
+
+            const result = await res.json();
+
+            if(result.success){
+                alert("Mess created successfully!");
+                const prev = JSON.parse(localStorage.getItem("user") || "{}");
+                const merged = {
+                    ...prev,
+                    ...result.updatedUser,
+                    _id: result.updatedUser?._id || prev._id || prev.id,
+                    id: result.updatedUser?._id || prev.id || prev._id
+                };
+                localStorage.setItem("user", JSON.stringify(merged));
+                window.location.href = "mymess.html";
+            } else {
+                alert(result.message || "An unexpected error occurred during creation.");
+            }
+        } catch (error) {
+            console.error("Fetch Error:", error);
+            alert(`Error: ${error.message}`);
+        }
+    }
+
+    // --- Event Listeners ---
+
+    // 1. Form Submission
+    createMessForm.addEventListener('submit', createMess);
+
+    // 2. Location Modal Open/Close
+    locationButton.addEventListener('click', openLocationModal);
+    cancelLocationBtn.addEventListener('click', closeLocationModal);
+    
+    // Close modal when clicking outside (on the overlay)
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeLocationModal();
+        }
+    });
+
+    // 3. Location Selection Handlers
+    divisionSelect.addEventListener('change', handleDivisionChange);
+    districtSelect.addEventListener('change', handleDistrictChange);
+    thanaSelect.addEventListener('change', handleThanaChange);
+    confirmLocationBtn.addEventListener('click', confirmLocation);
+    
+</script>
+
+</body>
+</html>

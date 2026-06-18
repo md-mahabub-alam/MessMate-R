@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Mess - MessMate</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/unified-theme.css" />
+  <link rel="stylesheet" href="../css/common-ui.css" />
+  <link rel="stylesheet" href="../css/app-shell.css" />
+  <style>
+    * { box-sizing: border-box; }
+
+    .mess-section { max-width: 860px; margin: 0 auto; }
+
+    .mess-card {
+      background: var(--dash-surface);
+      border-radius: 20px;
+      border: 1px solid var(--dash-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin: 0 auto;
+      padding: 24px 28px;
+    }
+
+    .mess-title {
+      margin: 0 0 15px;
+      font-size: 1.6rem;
+      color: var(--dash-cyan);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .mess-info table { width: 100%; border-collapse: collapse; }
+    .mess-info th, .mess-info td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mess-info th { text-align: left; color: var(--dash-muted); }
+    .mess-info td { color: var(--dash-text); }
+    .mess-info a.phone-link {
+      color: var(--dash-cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .mess-info a.phone-link:hover { text-decoration: underline; }
+
+    .comparison { margin-top: 25px; }
+    .comparison h3 { color: var(--dash-muted); margin-bottom: 10px; font-size: 0.98rem; }
+    .rate-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.9rem; }
+    .bar { height: 10px; border-radius: 8px; flex: 1; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 8px; background: var(--dash-cyan); transition: width 0.4s ease; }
+    .previous { background: #ff4d4d; }
+
+    .links {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .links a {
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--dash-border);
+      color: var(--dash-cyan);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .links a:hover { background: var(--dash-cyan-dim); }
+
+    @media (max-width: 768px) {
+      .mess-card { padding: 20px; }
+      .rate-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body class="messmate-shell-page">
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-text">Messmate</span>
+          <span class="sidebar-brand-mark" aria-hidden="true">M</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a class="active" href="mymess.html"><span>🏠</span><span class="nav-text">My Mess</span></a></li>
+          <li><a href="member.html"><span>👥</span><span class="nav-text">Members</span></a></li>
+          <li><a href="daily-expenses.html"><span>📋</span><span class="nav-text">Expense Records</span></a></li>
+          <li id="mealEntryNavItem" style="display:none;"><a href="mealEntry.html"><span>🍽️</span><span class="nav-text">Meal Entry</span></a></li>
+          <li id="managerNavItem" style="display:none;"><a href="manager.html"><span>🛠️</span><span class="nav-text">Manager Dashboard</span></a></li>
+          <li><a href="managerReport.html"><span>🚩</span><span class="nav-text">Report Manager</span></a></li>
+          <li><a href="notice.html"><span>🔔</span><span class="nav-text">Notifications</span></a></li>
+          <li id="settingsNavItem" style="display:none;"><a href="settings.html"><span>⚙️</span><span class="nav-text">Settings</span></a></li>
+        </ul>
+      </div>
+      <ul class="sidebar-footer">
+        <li><a href="profile.html"><span>👤</span><span class="nav-text">Profile</span></a></li>
+        <li><button id="logoutBtn" type="button"><span>🚪</span><span class="nav-text">Sign out</span></button></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="page-heading">My Mess</h1>
+        </div>
+        <div class="user-chip">
+          <a class="user-chip-link" href="/Frontend/pages/profile.html" aria-label="Profile">
+            <span class="avatar" id="headerAvatar">?</span>
+            <span id="headerUserName">User</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <section class="mess-section">
+          <div id="mess-container"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/app-shell.js"></script>
+  <script>
+    initMessmateShellRoleNav();
+    initMessmateShellUserChip();
+    wireMessmateShellLogout();
+    initMessmateAppShell("messmateSidebarCollapsed");
+
+    const noMessHTML = `
+      <div class="mess-card glass-card">
+        <h2 class="mess-title">You Haven't Joined a Mess Yet</h2>
+        <p style="color:#b9ffed; margin-bottom:20px;">Create or join a mess to get started</p>
+        <div class="links">
+          <a href="createMess.html">Create Mess</a>
+          <a href="joinMess.html">Join Mess</a>
+        </div>
+      </div>
+    `;
+
+    function formatAmount(value) {
+      const numeric = Number(value) || 0;
+      return numeric.toFixed(2);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatManagerPhoneCell(phone) {
+      const raw = String(phone || "").trim();
+      if (!raw) {
+        return '<span style="color:var(--dash-muted);">Not on file</span>';
+      }
+      const safe = escapeHtml(raw);
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length >= 8) {
+        return `<a class="phone-link" href="tel:${escapeHtml(digits)}">${safe}</a>`;
+      }
+      return safe;
+    }
+
+    window.addEventListener("load", async () => {
+      const messContainer = document.getElementById("mess-container");
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const API_BASE_URL = "http://localhost:5001";
+
+      if (!user || !user.messId) {
+        messContainer.innerHTML = noMessHTML;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/mess/${encodeURIComponent(user.messId)}`);
+        if (!res.ok) throw new Error("Bad response");
+        const mess = await res.json();
+        const currentMealRate = formatAmount(mess.avgMealRate);
+        const previousMealRate = formatAmount(mess.previousMealRate);
+        const managerName = escapeHtml(mess.managerName || "Unknown");
+        const messTitle = escapeHtml(mess.messName || "Mess");
+        const managerPhoneCell = formatManagerPhoneCell(mess.managerPhone);
+
+        messContainer.innerHTML = `
+          <div class="mess-card">
+            <h2 class="mess-title">${messTitle}</h2>
+            <div class="mess-info">
+              <table class="glass-table">
+                <tr><th>Manager</th><td>${managerName}</td></tr>
+                <tr><th>Manager phone</th><td>${managerPhoneCell}</td></tr>
+                <tr><th>Available Seats</th><td>${mess.availableSeats} / ${mess.totalSeats}</td></tr>
+                <tr><th>Current Meal Rate</th><td>৳ ${currentMealRate}</td></tr>
+              </table>
+            </div>
+
+            <div class="comparison">
+              <h3>Previous Meal Rate Comparison</h3>
+              <div class="rate-bar">
+                <span>Previous: ৳${previousMealRate}</span>
+                <div class="bar"><div class="bar-fill previous" style="width: 80%;"></div></div>
+              </div>
+              <div class="rate-bar">
+                <span>Current: ৳${currentMealRate}</span>
+                <div class="bar"><div class="bar-fill" style="width: 90%;"></div></div>
+              </div>
+            </div>
+
+            <div class="links">
+              <a href="member.html">Members</a>
+              <a href="daily-expenses.html">Expense List</a>
+            </div>
+          </div>
+        `;
+      } catch (error) {
+        messContainer.innerHTML = noMessHTML;
+      }
+    });
+  </script>
+</body>
+</html>
